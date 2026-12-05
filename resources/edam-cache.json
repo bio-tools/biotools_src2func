@@ -1,0 +1,784 @@
+{
+ "reformat a file of data into another layout": {
+  "uri": "http://edamontology.org/operation_0335",
+  "term": "Data formatting"
+ },
+ "filter data items by a property such as region or allele frequency": {
+  "uri": "http://edamontology.org/operation_3695",
+  "term": "Data filtering"
+ },
+ "variation sites and per-individual genotypes": {
+  "uri": "http://edamontology.org/data_3498",
+  "term": "Sequence variations"
+ },
+ "annotation of a sample such as its population": {
+  "uri": "http://edamontology.org/data_3113",
+  "term": "Sample annotation"
+ },
+ "marker names with their base positions": {
+  "uri": "http://edamontology.org/data_1016",
+  "term": "Sequence position"
+ },
+ "variant call format file": {
+  "uri": "http://edamontology.org/format_3016",
+  "term": "VCF"
+ },
+ "linkage pedigree file with genotypes": {
+  "uri": "http://edamontology.org/format_3286",
+  "term": "PED"
+ },
+ "tab separated values file": {
+  "uri": "http://edamontology.org/format_3475",
+  "term": "TSV"
+ },
+ "assign samples to known classes from expression profiles": {
+  "uri": "http://edamontology.org/operation_2990",
+  "term": "Classification"
+ },
+ "estimate classification error by bootstrap or cross-validation": {
+  "uri": "http://edamontology.org/operation_2428",
+  "term": "Validation"
+ },
+ "genes x samples matrix of raw RNA-seq counts": {
+  "uri": "http://edamontology.org/data_3917",
+  "term": "Count matrix"
+ },
+ "per-sample class label annotation": {
+  "uri": "http://edamontology.org/data_3113",
+  "term": "Sample annotation"
+ },
+ "estimated statistical value such as error rate": {
+  "uri": "http://edamontology.org/data_0951",
+  "term": "Statistical estimate score"
+ },
+ "table of per-gene differential expression statistics": {
+  "uri": "http://edamontology.org/data_2048",
+  "term": "Report"
+ },
+ "identify genes differentially expressed between sample classes": {
+  "uri": "http://edamontology.org/operation_3223",
+  "term": "Differential gene expression profiling"
+ },
+ "browse and filter a data resource table and retrieve matching annotation rows": {
+  "uri": "http://edamontology.org/operation_0224",
+  "term": "Query and retrieval"
+ },
+ "human-readable collection of annotation on biological entities": {
+  "uri": "http://edamontology.org/data_2048",
+  "term": "Report"
+ },
+ "query phrases used for filtering or text-searching": {
+  "uri": "http://edamontology.org/data_0968",
+  "term": "Keyword"
+ },
+ "web page delivery format": {
+  "uri": "http://edamontology.org/format_2331",
+  "term": "HTML"
+ },
+ "parse prepare or load a user-specified data file so that it is available for use": [
+  "http://edamontology.org/operation_1812",
+  "Data parsing"
+ ],
+ "identify a correlation i.e. a statistical relationship between two random variables or two sets of data": [
+  "http://edamontology.org/operation_3465",
+  "Correlation"
+ ],
+ "group together some data entities on the basis of similarities": [
+  "http://edamontology.org/operation_3432",
+  "Clustering"
+ ],
+ "construction of a statistical model or a set of assumptions around some observed data": [
+  "http://edamontology.org/operation_3664",
+  "Statistical modelling"
+ ],
+ "compare two or more things to identify similarities": [
+  "http://edamontology.org/operation_2424",
+  "Comparison"
+ ],
+ "visualise plot or render graphically data": [
+  "http://edamontology.org/operation_0337",
+  "Visualisation"
+ ],
+ "perform a statistical data operation of some type": [
+  "http://edamontology.org/operation_2238",
+  "Statistical calculation"
+ ],
+ "an array of numerical values": [
+  "http://edamontology.org/data_2082",
+  "Matrix"
+ ],
+ "magnetic resonance imaging image data": [
+  "http://edamontology.org/data_3442",
+  "MRI image"
+ ],
+ "data rendered into an image": [
+  "http://edamontology.org/data_2968",
+  "Image"
+ ],
+ "nifti neuroimaging file format": [
+  "http://edamontology.org/format_3549",
+  "nii"
+ ],
+ "tab-separated values format": [
+  "http://edamontology.org/format_3475",
+  "TSV"
+ ],
+ "matlab mat file format": [
+  "http://edamontology.org/format_3626",
+  "MAT"
+ ],
+ "png image file format": [
+  "http://edamontology.org/format_3603",
+  "PNG"
+ ],
+ "detect animals and estimate body-part keypoints from video frames": [
+  "http://edamontology.org/operation_3443",
+  "Image analysis"
+ ],
+ "build informative feature values from measured data for subsequent learning": [
+  "http://edamontology.org/operation_3937",
+  "Feature extraction"
+ ],
+ "assign data items to categories or groups": [
+  "http://edamontology.org/operation_2990",
+  "Classification"
+ ],
+ "render data graphically e.g. as a video": [
+  "http://edamontology.org/operation_0337",
+  "Visualisation"
+ ],
+ "raw camera video recording of an experiment": [
+  "http://edamontology.org/data_3424",
+  "Raw image"
+ ],
+ "rendered image data such as an output movie": [
+  "http://edamontology.org/data_2968",
+  "Image"
+ ],
+ "array of numerical values": [
+  "http://edamontology.org/data_2082",
+  "Matrix"
+ ],
+ "human-readable annotation report of a biological phenomenon": [
+  "http://edamontology.org/data_2048",
+  "Report"
+ ],
+ "avi video container format": [
+  "http://edamontology.org/format_3990",
+  "AVI"
+ ],
+ "mpeg-4 mp4 video container format": [
+  "http://edamontology.org/format_3997",
+  "MPEG-4"
+ ],
+ "json javascript object notation file": [
+  "http://edamontology.org/format_3464",
+  "JSON"
+ ],
+ "matlab mat data file": [
+  "http://edamontology.org/format_3626",
+  "MAT"
+ ],
+ "numpy npz binary array file": [
+  "http://edamontology.org/format_4003",
+  "NumPy format"
+ ],
+ "plain text file": [
+  "http://edamontology.org/format_2330",
+  "Textual format"
+ ],
+ "microsoft excel xls spreadsheet": [
+  "http://edamontology.org/format_3468",
+  "xls"
+ ],
+ "fit shared response models to multi-subject fmri and align subjects": {
+  "uri": "http://edamontology.org/operation_3935",
+  "term": "Dimensionality reduction"
+ },
+ "assign epochs or trials to experimental conditions": {
+  "uri": "http://edamontology.org/operation_2990",
+  "term": "Classification"
+ },
+ "select the most informative features for a model": {
+  "uri": "http://edamontology.org/operation_3936",
+  "term": "Feature selection"
+ },
+ "group time points into events with stable activity patterns": {
+  "uri": "http://edamontology.org/operation_3432",
+  "term": "Clustering"
+ },
+ "decompose data into a small number of latent factors": {
+  "uri": "http://edamontology.org/operation_3960",
+  "term": "Principal component analysis"
+ },
+ "compute correlations between subjects or variables": {
+  "uri": "http://edamontology.org/operation_3465",
+  "term": "Correlation"
+ },
+ "run a user function over voxel neighborhoods of brain volumes": {
+  "uri": "http://edamontology.org/operation_3443",
+  "term": "Image analysis"
+ },
+ "simulate imaging data from a model": {
+  "uri": "http://edamontology.org/operation_2426",
+  "term": "Modelling and simulation"
+ },
+ "optimize parameters to minimize a loss function": {
+  "uri": "http://edamontology.org/operation_2425",
+  "term": "Optimisation and refinement"
+ },
+ "fit a linear regression with structured covariance": {
+  "uri": "http://edamontology.org/operation_3659",
+  "term": "Regression analysis"
+ },
+ "functional magnetic resonance imaging data": {
+  "uri": "http://edamontology.org/data_3442",
+  "term": "MRI image"
+ },
+ "numeric array or table output": {
+  "uri": "http://edamontology.org/data_2082",
+  "term": "Matrix"
+ },
+ "per-voxel or per-trial scored value": {
+  "uri": "http://edamontology.org/data_1772",
+  "term": "Score"
+ },
+ "condition labels annotating samples": {
+  "uri": "http://edamontology.org/data_3113",
+  "term": "Sample annotation"
+ },
+ "analyse data to deduce properties of an underlying population via permutation testing": {
+  "uri": "http://edamontology.org/operation_3658",
+  "term": "Statistical inference"
+ },
+ "standardize or normalize data by a statistical method such as CLR": {
+  "uri": "http://edamontology.org/operation_3435",
+  "term": "Standardisation and normalisation"
+ },
+ "render results graphically as plots": {
+  "uri": "http://edamontology.org/operation_0337",
+  "term": "Visualisation"
+ },
+ "generate data from a chosen probabilistic model for testing": {
+  "uri": "http://edamontology.org/operation_3480",
+  "term": "Probabilistic data generation"
+ },
+ "samples by features numeric abundance matrix": {
+  "uri": "http://edamontology.org/data_2082",
+  "term": "Matrix"
+ },
+ "per-sample group label annotation": {
+  "uri": "http://edamontology.org/data_3113",
+  "term": "Sample annotation"
+ },
+ "permutation p-value": {
+  "uri": "http://edamontology.org/data_1669",
+  "term": "P-value"
+ },
+ "numerical scored value such as a test statistic or feature weight": {
+  "uri": "http://edamontology.org/data_1772",
+  "term": "Score"
+ },
+ "pairwise between-sample distance matrix": {
+  "uri": "http://edamontology.org/data_2855",
+  "term": "Distance matrix"
+ },
+ "ggplot object with plotting instructions": {
+  "uri": "http://edamontology.org/data_2884",
+  "term": "Plot"
+ },
+ "execution of containerized neuroimaging analysis applications on BIDS datasets": {
+  "uri": "http://edamontology.org/operation_3443",
+  "term": "Image analysis"
+ },
+ "validation of the input BIDS dataset's format and content before analysis": {
+  "uri": "http://edamontology.org/operation_0336",
+  "term": "Format validation"
+ },
+ "combination of per-participant results into dataset-level (group) outputs": {
+  "uri": "http://edamontology.org/operation_3436",
+  "term": "Aggregation"
+ },
+ "neuroimaging volumes of a BIDS dataset (anatomical, functional, diffusion, PET)": {
+  "uri": "http://edamontology.org/data_3442",
+  "term": "MRI image"
+ },
+ "BIDS JSON metadata sidecars (dataset_description.json, per-file acquisition metadata)": {
+  "uri": "http://edamontology.org/data_3546",
+  "term": "Image metadata"
+ },
+ "BIDS tabular participant annotations (participants.tsv, phenotype and recording tables)": {
+  "uri": "http://edamontology.org/data_3113",
+  "term": "Sample annotation"
+ },
+ "analysis and execution reports (textual results, provenance records, updated dataset_description.json)": {
+  "uri": "http://edamontology.org/data_2048",
+  "term": "Report"
+ },
+ "NIfTI volume files (.nii, .nii.gz) of BIDS datasets": {
+  "uri": "http://edamontology.org/format_3549",
+  "term": "nii"
+ },
+ "JSON sidecar files of a BIDS dataset": {
+  "uri": "http://edamontology.org/format_3464",
+  "term": "JSON"
+ },
+ "TSV tabular files of a BIDS dataset": {
+  "uri": "http://edamontology.org/format_3475",
+  "term": "TSV"
+ },
+ "textual report files (plain text and JSON)": {
+  "uri": "http://edamontology.org/format_2330",
+  "term": "Textual format"
+ },
+ "simulate the evolutionary dynamics of populations under a user-defined model": {
+  "uri": "http://edamontology.org/operation_2426",
+  "term": "Modelling and simulation"
+ },
+ "an Eidos script defining the simulation model": {
+  "uri": "http://edamontology.org/data_0950",
+  "term": "Mathematical model"
+ },
+ "write simulation results to files in various formats": {
+  "uri": "http://edamontology.org/operation_0335",
+  "term": "Data formatting"
+ },
+ "simulated mutations, polymorphisms and sampled genotypes": {
+  "uri": "http://edamontology.org/data_3498",
+  "term": "Sequence variations"
+ },
+ "full simulated population state and recorded ancestry": {
+  "uri": "http://edamontology.org/data_3869",
+  "term": "Simulation"
+ },
+ "load saved population state or genotype data into a simulation": {
+  "uri": "http://edamontology.org/operation_1812",
+  "term": "Data parsing"
+ },
+ "summarize bigwig coverage over genomic regions": {
+  "uri": "http://edamontology.org/operation_3230",
+  "term": "Read depth analysis",
+  "generic": "summarize bigwig coverage over genomic regions"
+ },
+ "compute read coverage track from bam alignments": {
+  "uri": "http://edamontology.org/operation_3230",
+  "term": "Read depth analysis",
+  "generic": "compute read coverage track from bam alignments"
+ },
+ "extract splice junctions from rna-seq alignments": {
+  "uri": "http://edamontology.org/operation_2499",
+  "term": "Splicing analysis",
+  "generic": "extract splice junctions from rna-seq alignments"
+ },
+ "reformat junction table into star sj.out-compatible format": {
+  "uri": "http://edamontology.org/operation_0335",
+  "term": "Data formatting",
+  "generic": "reformat junction table into star sj.out-compatible format"
+ },
+ "parse coverage tsv into r objects": {
+  "uri": "http://edamontology.org/operation_1812",
+  "term": "Data parsing",
+  "generic": "parse coverage tsv into r objects"
+ },
+ "parse junction tsv into a tibble": {
+  "uri": "http://edamontology.org/operation_1812",
+  "term": "Data parsing",
+  "generic": "parse junction tsv into a tibble"
+ },
+ "bigwig signal track of per-base coverage values": {
+  "uri": "http://edamontology.org/data_3002",
+  "term": "Annotation track",
+  "generic": "bigwig signal track of per-base coverage values"
+ },
+ "genomic region coordinates to summarize over": {
+  "uri": "http://edamontology.org/data_2012",
+  "term": "Sequence coordinates",
+  "generic": "genomic region coordinates to summarize over"
+ },
+ "aligned sequencing reads in bam": {
+  "uri": "http://edamontology.org/data_1383",
+  "term": "Nucleic acid sequence alignment",
+  "generic": "aligned sequencing reads in bam"
+ },
+ "per-region coverage scores with coordinates": {
+  "uri": "http://edamontology.org/data_1270",
+  "term": "Feature table",
+  "generic": "per-region coverage scores with coordinates"
+ },
+ "bigwig format": {
+  "uri": "http://edamontology.org/format_3006",
+  "term": "bigWig",
+  "generic": "bigwig format"
+ },
+ "bam format": {
+  "uri": "http://edamontology.org/format_2572",
+  "term": "BAM",
+  "generic": "bam format"
+ },
+ "bed region file format": {
+  "uri": "http://edamontology.org/format_3003",
+  "term": "BED",
+  "generic": "bed region file format"
+ },
+ "tsv tab-separated table": {
+  "uri": "http://edamontology.org/format_3475",
+  "term": "TSV",
+  "generic": "tsv tab-separated table"
+ },
+ "predict the 3d structure of a protein from its amino-acid sequence": {
+  "uri": "http://edamontology.org/operation_0474",
+  "term": "Protein structure prediction"
+ },
+ "predict the quaternary structure of a multi-chain protein complex": {
+  "uri": "http://edamontology.org/operation_3350",
+  "term": "Protein quaternary structure prediction"
+ },
+ "build multiple sequence alignments against genetic databases": {
+  "uri": "http://edamontology.org/operation_0492",
+  "term": "Multiple sequence alignment"
+ },
+ "refine predicted structures by amber energy minimisation": {
+  "uri": "http://edamontology.org/operation_0322",
+  "term": "Molecular model refinement"
+ },
+ "protein sequence(s) provided as fasta files": {
+  "uri": "http://edamontology.org/data_2976",
+  "term": "Protein sequence"
+ },
+ "predicted protein structures": {
+  "uri": "http://edamontology.org/data_1460",
+  "term": "Protein structure"
+ },
+ "per-residue confidence and model ranking values": {
+  "uri": "http://edamontology.org/data_1772",
+  "term": "Score"
+ },
+ "msa hit files": {
+  "uri": "http://edamontology.org/data_0863",
+  "term": "Sequence alignment"
+ },
+ "fasta sequence file": {
+  "uri": "http://edamontology.org/format_1929",
+  "term": "FASTA"
+ },
+ "pdb format structure file": {
+  "uri": "http://edamontology.org/format_1476",
+  "term": "PDB"
+ },
+ "mmcif format structure file": {
+  "uri": "http://edamontology.org/format_1477",
+  "term": "mmCIF"
+ },
+ "stockholm msa file": {
+  "uri": "http://edamontology.org/format_1961",
+  "term": "Stockholm format"
+ },
+ "json serialised values file": {
+  "uri": "http://edamontology.org/format_3464",
+  "term": "JSON"
+ },
+ "a3m msa file (no dedicated edam concept)": {
+  "uri": "http://edamontology.org/format_1921",
+  "term": "Alignment format"
+ },
+ "perform bayesian mcmc inference of model parameters from data": {
+  "uri": "http://edamontology.org/operation_3658",
+  "term": "Statistical inference"
+ },
+ "normalise data by global scaling as part of a model fit": {
+  "uri": "http://edamontology.org/operation_3435",
+  "term": "Standardisation and normalisation"
+ },
+ "genes x cells matrix of raw rna-seq counts": {
+  "uri": "http://edamontology.org/data_3917",
+  "term": "Count matrix"
+ },
+ "per-cell batch labels and sample metadata": {
+  "uri": "http://edamontology.org/data_3113",
+  "term": "Sample annotation"
+ },
+ "posterior samples of fitted model parameters": {
+  "uri": "http://edamontology.org/data_0950",
+  "term": "Mathematical model"
+ },
+ "per-gene test results with probabilities and effect sizes": {
+  "uri": "http://edamontology.org/data_2048",
+  "term": "Report"
+ },
+ "detect highly or lowly variable genes within one group": {
+  "uri": "http://edamontology.org/operation_2495",
+  "term": "Expression analysis"
+ },
+ "decompose variability into biological and technical components": {
+  "uri": "http://edamontology.org/operation_2238",
+  "term": "Statistical calculation"
+ },
+ "matrix of numeric values output": {
+  "uri": "http://edamontology.org/data_2082",
+  "term": "Matrix"
+ },
+ "processed normalised gene x cell expression values": {
+  "uri": "http://edamontology.org/data_3112",
+  "term": "Gene expression matrix"
+ },
+ "simulate gene expression data from a model": {
+  "uri": "http://edamontology.org/operation_3566",
+  "term": "Simulated gene expression data generation"
+ },
+ "filter data items by a count-based property": {
+  "uri": "http://edamontology.org/operation_3695",
+  "term": "Data filtering"
+ },
+ "validate quality of data such as spot-level qc": {
+  "uri": "http://edamontology.org/operation_2428",
+  "term": "Validation"
+ },
+ "compute a statistical measure such as local variance": {
+  "uri": "http://edamontology.org/operation_2238",
+  "term": "Statistical calculation"
+ },
+ "principal component analysis of features": {
+  "uri": "http://edamontology.org/operation_3960",
+  "term": "Principal component analysis"
+ },
+ "group data entities by similarity into clusters": {
+  "uri": "http://edamontology.org/operation_3432",
+  "term": "Clustering"
+ },
+ "plot expression data graphically": {
+  "uri": "http://edamontology.org/operation_0571",
+  "term": "Expression data visualisation"
+ },
+ "expression data from a study of feature or molecule expression": {
+  "uri": "http://edamontology.org/data_2603",
+  "term": "Expression data"
+ },
+ "plotted biological data or plotting instructions": {
+  "uri": "http://edamontology.org/data_2884",
+  "term": "Plot"
+ },
+ "portable document format file": {
+  "uri": "http://edamontology.org/format_3508",
+  "term": "PDF"
+ },
+ "align sequencing reads to a reference genome": {
+  "uri": "http://edamontology.org/operation_3198",
+  "term": "Read mapping"
+ },
+ "call variants snvs indels": {
+  "uri": "http://edamontology.org/operation_3227",
+  "term": "Variant calling"
+ },
+ "detect structural variants": {
+  "uri": "http://edamontology.org/operation_3228",
+  "term": "Structural variation detection"
+ },
+ "detect copy number variations": {
+  "uri": "http://edamontology.org/operation_3961",
+  "term": "Copy number variation detection"
+ },
+ "filter variants vcf": {
+  "uri": "http://edamontology.org/operation_3675",
+  "term": "Variant filtering"
+ },
+ "annotate variants with functional effects": {
+  "uri": "http://edamontology.org/operation_3661",
+  "term": "SNP annotation"
+ },
+ "sequencing quality control assessment": {
+  "uri": "http://edamontology.org/operation_3218",
+  "term": "Sequencing quality control"
+ },
+ "sequencing reads with quality scores": {
+  "uri": "http://edamontology.org/data_0924",
+  "term": "Sequence trace"
+ },
+ "nucleic acid alignments": {
+  "uri": "http://edamontology.org/data_1383",
+  "term": "Nucleic acid sequence alignment"
+ },
+ "variant calls": {
+  "uri": "http://edamontology.org/data_3498",
+  "term": "Sequence variations"
+ },
+ "reference genome sequence": {
+  "uri": "http://edamontology.org/data_3494",
+  "term": "DNA sequence"
+ },
+ "quality control report": {
+  "uri": "http://edamontology.org/data_3914",
+  "term": "Quality control report"
+ },
+ "in silico saturation mutagenesis of a sequence scoring each mutation's effect on model predictions": {
+  "uri": "http://edamontology.org/operation_0367",
+  "term": "Sequence mutation and randomisation"
+ },
+ "one-hot encoded nucleic acid sequence tensor input": {
+  "uri": "http://edamontology.org/data_2977",
+  "term": "Nucleic acid sequence"
+ },
+ "one-hot encoded protein sequence tensor input": {
+  "uri": "http://edamontology.org/data_2976",
+  "term": "Protein sequence"
+ },
+ "trained neural network model supplied as input": {
+  "uri": "http://edamontology.org/data_0950",
+  "term": "Mathematical model"
+ },
+ "numeric array of per-position importance scores": {
+  "uri": "http://edamontology.org/data_2082",
+  "term": "Matrix"
+ },
+ "analysis of digital images to extract biological information (segmentation, tracking)": [
+  "http://edamontology.org/operation_3443",
+  "Image analysis"
+ ],
+ "experimentally acquired biological or biomedical image input": [
+  "http://edamontology.org/data_3424",
+  "Raw image"
+ ],
+ "rendered or computed image output such as masks, labels, overlays": [
+  "http://edamontology.org/data_2968",
+  "Image"
+ ],
+ "trained or fitted model checkpoint supplied as input or output": [
+  "http://edamontology.org/data_0950",
+  "Mathematical model"
+ ],
+ "plotted data or plotting instructions output": [
+  "http://edamontology.org/data_2884",
+  "Plot"
+ ],
+ "computer-generated report of analysis results": [
+  "http://edamontology.org/data_2048",
+  "Report"
+ ],
+ "reformat results into a file format such as a benchmark csv": [
+  "http://edamontology.org/operation_0335",
+  "Data formatting"
+ ],
+ "tiff tagged image file format": [
+  "http://edamontology.org/format_3591",
+  "TIFF"
+ ],
+ "png portable network graphics image format": [
+  "http://edamontology.org/format_3603",
+  "PNG"
+ ],
+ "csv comma-separated values table format": [
+  "http://edamontology.org/format_3752",
+  "CSV"
+ ],
+ "numpy binary array format": [
+  "http://edamontology.org/format_4003",
+  "NumPy format"
+ ],
+ "construct a species tree by amalgamating weighted quartet topologies": [
+  "http://edamontology.org/operation_0544",
+  "Species tree construction"
+ ],
+ "construct a phylogenetic tree by amalgamating four-taxon quartet trees": [
+  "http://edamontology.org/operation_0548",
+  "Phylogenetic inference (quartet methods)"
+ ],
+ "set of weighted quartet topologies in newick format": [
+  "http://edamontology.org/data_0872",
+  "Phylogenetic tree"
+ ],
+ "set of gene trees one newick tree per line": [
+  "http://edamontology.org/data_3271",
+  "Gene tree"
+ ],
+ "estimated species tree output": [
+  "http://edamontology.org/data_3272",
+  "Species tree"
+ ],
+ "annotate tree branches with support or confidence values": [
+  "http://edamontology.org/operation_0552",
+  "Phylogenetic tree bootstrapping"
+ ],
+ "score a reference tree against a set of trees or quartets": [
+  "http://edamontology.org/operation_0325",
+  "Phylogenetic tree comparison"
+ ],
+ "numeric score values output": [
+  "http://edamontology.org/data_1772",
+  "Score"
+ ],
+ "newick format phylogenetic tree text": [
+  "http://edamontology.org/format_1910",
+  "newick"
+ ],
+ "tab separated values text": [
+  "http://edamontology.org/format_3475",
+  "TSV"
+ ],
+ "analysis of an image to extract information from it": {
+  "uri": "http://edamontology.org/operation_3443",
+  "term": "Image analysis"
+ },
+ "convert analogue information into digital data": {
+  "uri": "http://edamontology.org/operation_4043",
+  "term": "Data digitisation"
+ },
+ "counting and measuring observations into quantities": {
+  "uri": "http://edamontology.org/operation_3799",
+  "term": "Quantification"
+ },
+ "standardize or normalize data by a statistical method": {
+  "uri": "http://edamontology.org/operation_3435",
+  "term": "Standardisation and normalisation"
+ },
+ "graphical plotting or rendering of data": {
+  "uri": "http://edamontology.org/operation_0337",
+  "term": "Visualisation"
+ },
+ "retrieve data from a data resource": {
+  "uri": "http://edamontology.org/operation_2422",
+  "term": "Data retrieval"
+ },
+ "image data of any kind": {
+  "uri": "http://edamontology.org/data_2968",
+  "term": "Image"
+ },
+ "annotation on a biological sample": {
+  "uri": "http://edamontology.org/data_3113",
+  "term": "Sample annotation"
+ },
+ "measurements or results from laboratory experiments": {
+  "uri": "http://edamontology.org/data_3108",
+  "term": "Experimental measurement"
+ },
+ "plotted graph data": {
+  "uri": "http://edamontology.org/data_2884",
+  "term": "Plot"
+ },
+ "JPEG image file": {
+  "uri": "http://edamontology.org/format_3579",
+  "term": "JPG"
+ },
+ "PNG image file": {
+  "uri": "http://edamontology.org/format_3603",
+  "term": "PNG"
+ },
+ "TIFF image file": {
+  "uri": "http://edamontology.org/format_3591",
+  "term": "TIFF"
+ },
+ "comma separated values file": {
+  "uri": "http://edamontology.org/format_3752",
+  "term": "CSV"
+ },
+ "JSON file": {
+  "uri": "http://edamontology.org/format_3464",
+  "term": "JSON"
+ },
+ "Excel xlsx spreadsheet file": {
+  "uri": "http://edamontology.org/format_3620",
+  "term": "xlsx"
+ },
+ "ZIP archive file": {
+  "uri": "http://edamontology.org/format_3987",
+  "term": "ZIP format"
+ }
+}

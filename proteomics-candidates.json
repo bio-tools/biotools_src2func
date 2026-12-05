@@ -1,0 +1,672 @@
+[
+ {
+  "id": "isobar",
+  "name": "isobar",
+  "types": [
+   "Command-line tool",
+   "Library"
+  ],
+  "ops": 7,
+  "repo": "https://github.com/fbreitwieser/isobar",
+  "lang": [
+   "R"
+  ],
+  "desc": "isobar provides methods for preprocessing, normalization, and report generation for the analysis of "
+ },
+ {
+  "id": "rosettasurf",
+  "name": "RosettaSurf",
+  "types": [
+   "Command-line tool"
+  ],
+  "ops": 5,
+  "repo": "https://github.com/LPDI-EPFL/RosettaSurf",
+  "lang": [
+   "Scala",
+   "Other",
+   "Shell"
+  ],
+  "desc": "RosettaSurf  is a surface-centric computational design approach"
+ },
+ {
+  "id": "opus-rota4",
+  "name": "OPUS-Rota4",
+  "types": [
+   "Command-line tool"
+  ],
+  "ops": 5,
+  "repo": "https://github.com/OPUS-MaLab/opus_rota4",
+  "lang": [
+   "Python",
+   "C++"
+  ],
+  "desc": "A Gradient-Based Protein Side-Chain Modeling Framework Assisted by Deep Learning-Based Predictors"
+ },
+ {
+  "id": "omamer",
+  "name": "OMAmer",
+  "types": [
+   "Command-line tool"
+  ],
+  "ops": 5,
+  "repo": "https://github.com/DessimozLab/omamer",
+  "lang": [
+   "Python"
+  ],
+  "desc": "Tree-driven and alignment-free protein assignment to subfamilies outperforms closest sequence approa"
+ },
+ {
+  "id": "rfarm",
+  "name": "rfaRm",
+  "types": [
+   "Command-line tool",
+   "Library"
+  ],
+  "ops": 4,
+  "repo": "https://github.com/LaraSellesVidal/rfaRm/",
+  "lang": [
+   "R"
+  ],
+  "desc": "rfaRm provides a client interface to the Rfam database of RNA families. Data that can be retrieved i"
+ },
+ {
+  "id": "unidesign",
+  "name": "UniDesign",
+  "types": [
+   "Command-line tool"
+  ],
+  "ops": 4,
+  "repo": "https://github.com/tommyhuangthu/UniDesign",
+  "lang": [
+   "Perl",
+   "C++",
+   "C"
+  ],
+  "desc": "Computational framework for protein design, targeting a diversity of protein design and engineering "
+ },
+ {
+  "id": "iptdfold",
+  "name": "IPTDFold",
+  "types": [
+   "Command-line tool"
+  ],
+  "ops": 4,
+  "repo": "https://github.com/iobio-zjut/IPTDFold",
+  "lang": [
+   "C++"
+  ],
+  "desc": "IPTDFold is a de novo protein structure prediction by iterative partition sampling, topology adjustm"
+ },
+ {
+  "id": "dconstruct",
+  "name": "DConStruct",
+  "types": [
+   "Command-line tool"
+  ],
+  "ops": 4,
+  "repo": "https://github.com/Bhattacharya-Lab/DConStruct",
+  "lang": [
+   "Python"
+  ],
+  "desc": "DConStruct is a tool for hybridized distance- and contact-based hierarchical structure modeling for "
+ },
+ {
+  "id": "tactics-cryptic",
+  "name": "TACTICS",
+  "types": [
+   "Library",
+   "Command-line tool"
+  ],
+  "ops": 4,
+  "repo": "https://github.com/Albert-Lau-Lab/tactics_protein_analysis",
+  "lang": [
+   "Python"
+  ],
+  "desc": "Finding Druggable Sites in Proteins using TACTICS.\n\nThis code finds the locations of possible crypti"
+ },
+ {
+  "id": "stattarget",
+  "name": "statTarget",
+  "types": [
+   "Command-line tool",
+   "Library"
+  ],
+  "ops": 3,
+  "repo": "https://github.com/13479776/statTarget",
+  "lang": [
+   "R"
+  ],
+  "desc": "A streamlined tool provides a graphical user interface for quality control based signal drift correc"
+ },
+ {
+  "id": "sirius",
+  "name": "Sirius",
+  "types": [
+   "Desktop application",
+   "Command-line tool"
+  ],
+  "ops": 3,
+  "repo": "https://github.com/sneumann/Rdisop",
+  "lang": [
+   "Java"
+  ],
+  "desc": "In high resolution mass spectrometry (HR-MS), the measured masses can be decomposed into potential e"
+ },
+ {
+  "id": "qcmetrics",
+  "name": "qcmetrics",
+  "types": [
+   "Command-line tool",
+   "Library"
+  ],
+  "ops": 3,
+  "repo": "https://github.com/lgatto/qcmetrics",
+  "lang": [
+   "R"
+  ],
+  "desc": "The package provides a framework for generic quality control of data. It permits to create, manage a"
+ },
+ {
+  "id": "idconvert",
+  "name": "idconvert",
+  "types": [
+   "Command-line tool"
+  ],
+  "ops": 3,
+  "repo": "https://github.com/sneumann/mzR/",
+  "lang": [],
+  "desc": "A converter between pepXML and mzIdentML formats for peptide identifications from tandem mass spectr"
+ },
+ {
+  "id": "adept-evo",
+  "name": "ADEPT-evo",
+  "types": [
+   "Command-line tool",
+   "Library",
+   "Web application"
+  ],
+  "ops": 3,
+  "repo": "https://github.com/karagol-taner/Dynamics-aware-Evolutionary-Profiling",
+  "lang": [
+   "JavaScript",
+   "Python"
+  ],
+  "desc": "Dynamics-Aware Evolutionary Profiling Tool (ADEPT) uncouples structural rigidity from functional mot"
+ },
+ {
+  "id": "satinn",
+  "name": "SATINN",
+  "types": [
+   "Command-line tool"
+  ],
+  "ops": 3,
+  "repo": "http://github.com/conradlab/SATINN",
+  "lang": [
+   "MATLAB"
+  ],
+  "desc": "An automated neural network-based classification of testicular sections allows for high-throughput h"
+ },
+ {
+  "id": "pokemon",
+  "name": "POKEMON",
+  "types": [
+   "Command-line tool"
+  ],
+  "ops": 3,
+  "repo": "https://github.com/bushlab-genomics/POKEMON",
+  "lang": [
+   "Python"
+  ],
+  "desc": "Pokemon is a structure based variance component test for studying rare variants"
+ },
+ {
+  "id": "mp-nerf",
+  "name": "MP-NeRF",
+  "types": [
+   "Command-line tool"
+  ],
+  "ops": 3,
+  "repo": "https://github.com/EleutherAI/mp_nerf",
+  "lang": [
+   "Python"
+  ],
+  "desc": "A Massively Parallel Method for Accelerating Protein Structure Reconstruction from Internal Coordina"
+ },
+ {
+  "id": "mmpred",
+  "name": "MMpred",
+  "types": [
+   "Command-line tool"
+  ],
+  "ops": 3,
+  "repo": "https://github.com/iobio-zjut/MMpred",
+  "lang": [
+   "C++"
+  ],
+  "desc": "A distance-assisted multimodal conformation sampling for de novo protein structure prediction.\n\nDist"
+ },
+ {
+  "id": "magi-ms",
+  "name": "MAGI-MS",
+  "types": [
+   "Command-line tool"
+  ],
+  "ops": 3,
+  "repo": "https://github.com/jchow32/MAGI-MS",
+  "lang": [
+   "C++",
+   "C"
+  ],
+  "desc": "Merging affected genes into integrated networks - multiple seeds: Seed-centric module discovery usin"
+ },
+ {
+  "id": "k2taxonomer",
+  "name": "K2Taxonomer",
+  "types": [
+   "Command-line tool"
+  ],
+  "ops": 3,
+  "repo": "https://github.com/montilab/K2Taxonomer",
+  "lang": [
+   "R"
+  ],
+  "desc": "Multi-resolution characterization of molecular taxonomies in bulk and single-cell transcriptomics da"
+ },
+ {
+  "id": "dpcfam",
+  "name": "DPCfam",
+  "types": [
+   "Command-line tool"
+  ],
+  "ops": 3,
+  "repo": "https://gitlab.com/ETRu/dpcfam",
+  "lang": [
+   "Python",
+   "C++"
+  ],
+  "desc": "DPCfam is a method for unsupervised protein family classification."
+ },
+ {
+  "id": "specl",
+  "name": "specL",
+  "types": [
+   "Library",
+   "Command-line tool"
+  ],
+  "ops": 2,
+  "repo": "https://github.com/fgcz/specL",
+  "lang": [
+   "R"
+  ],
+  "desc": "provides a functions for generating spectra libraries that can be used for MRM SRM MS workflows in p"
+ },
+ {
+  "id": "spatialexperiment",
+  "name": "SpatialExperiment",
+  "types": [
+   "Command-line tool",
+   "Library"
+  ],
+  "ops": 2,
+  "repo": "https://github.com/drighelli/SpatialExperiment",
+  "lang": [
+   "R"
+  ],
+  "desc": "Defines an S4 class for storing data from spatial -omics experiments. The class extends SingleCellEx"
+ },
+ {
+  "id": "msnbase",
+  "name": "MSnbase",
+  "types": [
+   "Command-line tool",
+   "Library"
+  ],
+  "ops": 2,
+  "repo": "https://github.com/lgatto/MSnbase",
+  "lang": [
+   "R"
+  ],
+  "desc": "MSnbase provides infrastructure for manipulation, processing and visualisation of mass spectrometry "
+ },
+ {
+  "id": "genomicinteractions",
+  "name": "GenomicInteractions",
+  "types": [
+   "Command-line tool",
+   "Library"
+  ],
+  "ops": 2,
+  "repo": "https://github.com/ComputationalRegulatoryGenomicsICL/GenomicInteractions/",
+  "lang": [
+   "R"
+  ],
+  "desc": "Utilities for handling genomic interaction data such as ChIA-PET or Hi-C, annotating genomic feature"
+ },
+ {
+  "id": "clustersignificance",
+  "name": "ClusterSignificance",
+  "types": [
+   "Command-line tool",
+   "Library"
+  ],
+  "ops": 2,
+  "repo": "https://github.com/jasonserviss/ClusterSignificance/",
+  "lang": [
+   "R"
+  ],
+  "desc": "The ClusterSignificance package provides tools to assess if class clusters in dimensionality reduced"
+ },
+ {
+  "id": "cexor",
+  "name": "CexoR",
+  "types": [
+   "Library",
+   "Command-line tool"
+  ],
+  "ops": 2,
+  "repo": "https://github.com/pmb59/CexoR",
+  "lang": [
+   "R"
+  ],
+  "desc": "Strand specific peak-pair calling in ChIP-exo replicates. The cumulative Skellam distribution functi"
+ },
+ {
+  "id": "lipid-plots",
+  "name": "lipid-plots",
+  "types": [
+   "Library",
+   "Command-line tool"
+  ],
+  "ops": 2,
+  "repo": "https://github.com/karagol-alper/lipid-plots",
+  "lang": [
+   "Python"
+  ],
+  "desc": "Python molecular dynamics analysis package for biological membrane geometry, quantifying annular lip"
+ },
+ {
+  "id": "karagol-rama",
+  "name": "karagol-rama",
+  "types": [
+   "Command-line tool",
+   "Library"
+  ],
+  "ops": 2,
+  "repo": "https://github.com/karagol-alper/karagol-rama",
+  "lang": [
+   "Python"
+  ],
+  "desc": "Python library for Ramachandran-equivalent backbone phi/psi dihedral diagnostics and publication-gra"
+ },
+ {
+  "id": "hydrophilicity-plot",
+  "name": "Hydrophilicity-plot",
+  "types": [
+   "Library",
+   "Command-line tool",
+   "Web application"
+  ],
+  "ops": 2,
+  "repo": "https://github.com/karagol-taner/Hydrophilicity_plot",
+  "lang": [
+   "JavaScript",
+   "Python"
+  ],
+  "desc": "Python package and browser plotter for sliding-window Kyte-Doolittle hydropathy, transmembrane segme"
+ },
+ {
+  "id": "prolfqua",
+  "name": "prolfqua",
+  "types": [
+   "Library"
+  ],
+  "ops": 5,
+  "repo": "https://github.com/fgcz/prolfqua",
+  "lang": [
+   "R"
+  ],
+  "desc": "Comprehensive R-package for proteomics differential expression analysis."
+ },
+ {
+  "id": "deqms",
+  "name": "DEqMS",
+  "types": [
+   "Library"
+  ],
+  "ops": 5,
+  "repo": "https://github.com/yafeng/DEqMS",
+  "lang": [
+   "R"
+  ],
+  "desc": "DEqMS is developped on top of Limma. However, Limma assumes same prior variance for all genes. In pr"
+ },
+ {
+  "id": "sincast",
+  "name": "Sincast",
+  "types": [
+   "Library"
+  ],
+  "ops": 5,
+  "repo": "https://github.com/meiosis97/Sincast",
+  "lang": [
+   "C++",
+   "R"
+  ],
+  "desc": "A computational framework to predict cell identities in single cell transcriptomes using bulk atlase"
+ },
+ {
+  "id": "mic-sqtl",
+  "name": "MIC-SQTL",
+  "types": [
+   "Library"
+  ],
+  "ops": 4,
+  "repo": "https://github.com/YuePan027/MICSQTL",
+  "lang": [
+   "R"
+  ],
+  "desc": "Our pipeline, MICSQTL, utilizes scRNA-seq reference and bulk transcriptomes to estimate cellular com"
+ },
+ {
+  "id": "memes",
+  "name": "memes",
+  "types": [
+   "Library"
+  ],
+  "ops": 4,
+  "repo": "http://github.com/snystrom/memes/issues",
+  "lang": [
+   "R"
+  ],
+  "desc": "A seamless interface to the MEME Suite family of tools for motif analysis. 'memes' provides data awa"
+ },
+ {
+  "id": "idpr",
+  "name": "idpr",
+  "types": [
+   "Library"
+  ],
+  "ops": 4,
+  "repo": "https://github.com/wmm27/idpr",
+  "lang": [
+   "R"
+  ],
+  "desc": "\u2018idpr\u2019 aims to integrate tools for the computational analysis of intrinsically disordered proteins ("
+ },
+ {
+  "id": "guidingnet",
+  "name": "GuidingNet",
+  "types": [
+   "Library"
+  ],
+  "ops": 4,
+  "repo": "https://github.com/AMSSwanglab/GuidingNet",
+  "lang": [
+   "R"
+  ],
+  "desc": "revealing transcriptional cofactor and predicting binding for DNA methyltransferase by network regul"
+ },
+ {
+  "id": "frustratometer",
+  "name": "FrustratometeR",
+  "types": [
+   "Library"
+  ],
+  "ops": 4,
+  "repo": "https://github.com/proteinphysiologylab/frustratometeR",
+  "lang": [
+   "R",
+   "Python",
+   "Perl"
+  ],
+  "desc": "An R package for calculating energetic local frustration in protein structures. Additionally to the "
+ },
+ {
+  "id": "crinet",
+  "name": "Crinet",
+  "types": [
+   "Library"
+  ],
+  "ops": 4,
+  "repo": "https://github.com/bozdaglab/crinet",
+  "lang": [
+   "R"
+  ],
+  "desc": "CrinetCeRna Interaction NETwork) is a computational R tool to infer genome-wide competing endogenous"
+ },
+ {
+  "id": "umi4cats",
+  "name": "UMI4Cats",
+  "types": [
+   "Library"
+  ],
+  "ops": 3,
+  "repo": "https://github.com/Pasquali-lab/UMI4Cats/issues",
+  "lang": [
+   "R"
+  ],
+  "desc": "UMI-4C is a technique that allows characterization of 3D chromatin interactions with a bait of inter"
+ },
+ {
+  "id": "peakpanther",
+  "name": "peakPantheR",
+  "types": [
+   "Library"
+  ],
+  "ops": 3,
+  "repo": "https://github.com/phenomecentre/metabotyping-dementia-urine",
+  "lang": [
+   "R"
+  ],
+  "desc": "An automated pipeline for the detection, integration and reporting of predefined features across a l"
+ },
+ {
+  "id": "mitch",
+  "name": "mitch",
+  "types": [
+   "Library"
+  ],
+  "ops": 3,
+  "repo": "https://github.com/markziemann/mitch_paper",
+  "lang": [
+   "R"
+  ],
+  "desc": "mitch is an R package for multi-contrast enrichment analysis. At it\u2019s heart, it uses a rank-MANOVA b"
+ },
+ {
+  "id": "metabcombiner",
+  "name": "metabCombiner",
+  "types": [
+   "Library"
+  ],
+  "ops": 3,
+  "repo": "https://github.com/hhabra/metabCombiner/issues",
+  "lang": [
+   "R",
+   "C"
+  ],
+  "desc": "This package aligns LC-HRMS metabolomics datasets acquired from biologically similar specimens analy"
+ },
+ {
+  "id": "INDEED",
+  "name": "INDEED",
+  "types": [
+   "Library"
+  ],
+  "ops": 3,
+  "repo": "http://github.com/ressomlab/INDEED/issues",
+  "lang": [
+   "R"
+  ],
+  "desc": "An R package for integrated differential expression and differential network analysis based on omic "
+ },
+ {
+  "id": "DiscoRhythm",
+  "name": "DiscoRhythm",
+  "types": [
+   "Web application",
+   "Library"
+  ],
+  "ops": 3,
+  "repo": "https://github.com/matthewcarlucci/DiscoRhythm",
+  "lang": [
+   "R"
+  ],
+  "desc": "Set of functions for estimation of cyclical characteristics, such as period, phase, amplitude, and s"
+ },
+ {
+  "id": "spatialheatmap",
+  "name": "spatialHeatmap",
+  "types": [],
+  "ops": 5,
+  "repo": "https://github.com/jianhaizhang/spatialHeatmap",
+  "lang": [
+   "R"
+  ],
+  "desc": "The spatialHeatmap package offers the primary functionality for visualizing cell-, tissue- and organ"
+ },
+ {
+  "id": "ascs",
+  "name": "ASCS",
+  "types": [],
+  "ops": 5,
+  "repo": "https://github.com/dedonlab/ASCS",
+  "lang": [],
+  "desc": "ASCS is a statistical toolbox that analyzes synonymous codon signatures to define codon bias in geno"
+ },
+ {
+  "id": "StoatyDive",
+  "name": "StoatyDive",
+  "types": [],
+  "ops": 5,
+  "repo": "https://github.com/BackofenLab/StoatyDive",
+  "lang": [
+   "R",
+   "Python"
+  ],
+  "desc": "Evaluation and Classification of Peak Profiles for Sequencing Data.\n\nStoatyDive is a tool to evaluat"
+ },
+ {
+  "id": "immunogenviewer",
+  "name": "immunogenViewer",
+  "types": [],
+  "ops": 4,
+  "repo": "https://github.com/kathiwaury/immunogenViewer",
+  "lang": [
+   "R"
+  ],
+  "desc": "Plots protein properties and visualizes position of peptide immunogens within protein sequence. Allo"
+ },
+ {
+  "id": "prer",
+  "name": "PRER",
+  "types": [],
+  "ops": 4,
+  "repo": "https://github.com/hikuru/PRER",
+  "lang": [
+   "R",
+   "Python"
+  ],
+  "desc": "A Patient Representation with Pairwise Relative Expression of Proteins on Biological Networks.\n\nAlte"
+ }
+]

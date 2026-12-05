@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "candidate_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "provenance_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "reviewer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "decision": {
+      "enum": [
+        "approve",
+        "partial",
+        "reject"
+      ]
+    },
+    "comparison": {
+      "type": "string",
+      "minLength": 1
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "severity": {
+            "enum": [
+              "minor",
+              "major"
+            ]
+          },
+          "pointer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "comment": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "severity",
+          "pointer",
+          "comment"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "registry_checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "uri": {"type": "string", "minLength": 1},
+          "status": {"enum": ["supported", "not_found", "not_checked"]},
+          "reason": {"type": "string", "minLength": 1},
+          "ranges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {"type": "string", "minLength": 1},
+                "start": {"type": "integer", "minimum": 1},
+                "end": {"type": "integer", "minimum": 1}
+              },
+              "required": ["path", "start", "end"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["uri", "status", "reason", "ranges"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "candidate_sha256",
+    "provenance_sha256",
+    "reviewer",
+    "decision",
+    "comparison",
+    "findings",
+    "limitations"
+  ],
+  "additionalProperties": false
+}

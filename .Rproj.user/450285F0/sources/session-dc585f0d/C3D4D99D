@@ -1,0 +1,26 @@
+{
+    "id": "C3D4D99D",
+    "path": "~/devel/Bioinformatics/ELIXIR_EDAM/biotools_src2func/agents/openai.yaml",
+    "project_path": "agents/openai.yaml",
+    "type": "yaml",
+    "hash": "0",
+    "contents": "",
+    "dirty": false,
+    "created": 1795842276406.0,
+    "source_on_save": false,
+    "relative_order": 2,
+    "properties": {
+        "source_window_id": "",
+        "Source": "Source",
+        "cursorPosition": "0,0",
+        "scrollLine": "0"
+    },
+    "folds": "",
+    "lastKnownWriteTime": 1796105752,
+    "encoding": "UTF-8",
+    "collab_server": "",
+    "source_window": "",
+    "last_content_update": 1796105752,
+    "read_only": false,
+    "read_only_alternatives": []
+}

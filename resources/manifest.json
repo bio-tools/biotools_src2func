@@ -1,0 +1,17 @@
+{
+  "created_at": "2026-12-01T10:03:39.775193+00:00",
+  "edam_url": "resources/EDAM.owl",
+  "index_sha256": "b20e714be0fd97c81fce536baa100d9faec28161de9dae048b098f44cd69e9c0",
+  "note": "manifest and index generated in place from pre-existing files",
+  "ontology": {
+    "version_info": [
+      "1.25-20260626T1230Z"
+    ],
+    "version_iris": [
+      "http://edamontology.org/EDAM_1.25-20260626T1230Z"
+    ]
+  },
+  "owl_sha256": "a3ebbd7df78f845854c285389f5e788bb6a4852bb50cc6f7a991843dbc538158",
+  "schema_sha256": "2b908392b7cbb48767edc930aa9d91d9d14de1e237793b2852b2c298ac3434bd",
+  "schema_url": "resources/biotoolsj.json"
+}

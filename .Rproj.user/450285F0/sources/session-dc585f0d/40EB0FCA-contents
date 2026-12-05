@@ -1,0 +1,1540 @@
+{
+  "annotations": [
+    {
+      "alternatives": [
+        {
+          "reason": "More specific parent: derivation of peptide sequence from spectrum; rejected as the operation here is database-driven matching, Peptide database search is the specific child.",
+          "term": "Peptide identification",
+          "uri": "http://edamontology.org/operation_3631"
+        },
+        {
+          "reason": "More generic; rejected in favour of the specific peptide-search concept.",
+          "term": "Database search",
+          "uri": "http://edamontology.org/operation_2421"
+        }
+      ],
+      "confidence": "high",
+      "description": "SearchGUI's core mode: identify peptides from MS/MS spectra by searching a sequence database with up to ten search engines.",
+      "evidence_ids": [
+        "E01",
+        "E02",
+        "E03",
+        "E04"
+      ],
+      "generic_function_id": "F01",
+      "pointer": "/function/0/operation/0",
+      "rationale": "Definition matches exactly: best matches between MS/MS spectrum and a sequence database; broader than a single engine because SearchGUI orchestrates many.",
+      "term": "Peptide database search",
+      "uri": "http://edamontology.org/operation_3646"
+    },
+    {
+      "alternatives": [
+        {
+          "reason": "Broader umbrella; Mass spectrum is the specific content consumed.",
+          "term": "Mass spectrometry data",
+          "uri": "http://edamontology.org/data_2536"
+        }
+      ],
+      "confidence": "high",
+      "description": "Primary input spectra in open formats, consumed directly.",
+      "evidence_ids": [
+        "E02",
+        "E03"
+      ],
+      "generic_function_id": "F01",
+      "pointer": "/function/0/input/0/data",
+      "rationale": "CLI option text: 'Spectrum files (mgf or mzml)'; these are tandem MS spectra searched against a database.",
+      "term": "Mass spectrum",
+      "uri": "http://edamontology.org/data_0943"
+    },
+    {
+      "alternatives": [],
+      "confidence": "high",
+      "description": "MGF input spectra.",
+      "evidence_ids": [
+        "E02",
+        "E06"
+      ],
+      "generic_function_id": "F01",
+      "pointer": "/function/0/input/0/format/0",
+      "rationale": "Named explicitly in CLI option and mgf handling options (mgf_check_size, mgf_splitting).",
+      "term": "MGF",
+      "uri": "http://edamontology.org/format_3651"
+    },
+    {
+      "alternatives": [],
+      "confidence": "high",
+      "description": "mzML input spectra.",
+      "evidence_ids": [
+        "E02"
+      ],
+      "generic_function_id": "F01",
+      "pointer": "/function/0/input/0/format/1",
+      "rationale": "Named explicitly in CLI option text 'Spectrum files (mgf or mzml)'.",
+      "term": "mzML",
+      "uri": "http://edamontology.org/format_3244"
+    },
+    {
+      "alternatives": [
+        {
+          "reason": "Alternate candidate; record-level concept chosen because the input is a database file of records.",
+          "term": "Protein sequence",
+          "uri": "http://edamontology.org/data_2976"
+        }
+      ],
+      "confidence": "medium",
+      "description": "Protein sequence database searched by the engines.",
+      "evidence_ids": [
+        "E02",
+        "E10"
+      ],
+      "generic_function_id": "F01",
+      "pointer": "/function/0/input/1/data",
+      "rationale": "FASTA file of protein sequences with metadata; 'Protein sequence record' fits a searched database file better than bare 'Protein sequence' content.",
+      "term": "Protein sequence record",
+      "uri": "http://edamontology.org/data_2886"
+    },
+    {
+      "alternatives": [],
+      "confidence": "high",
+      "description": "FASTA format of the database.",
+      "evidence_ids": [
+        "E02"
+      ],
+      "generic_function_id": "F01",
+      "pointer": "/function/0/input/1/format/0",
+      "rationale": "CLI option fasta_file; FastaCLI operates on the same file.",
+      "term": "FASTA",
+      "uri": "http://edamontology.org/format_1929"
+    },
+    {
+      "alternatives": [],
+      "confidence": "medium",
+      "description": "Thermo RAW files accepted as input and converted in-run.",
+      "evidence_ids": [
+        "E05",
+        "E09"
+      ],
+      "generic_function_id": "F01",
+      "pointer": "/function/0/input/2/data",
+      "rationale": "Same spectral content, proprietary encoding; conversion precedes search within the same mode.",
+      "term": "Mass spectrum",
+      "uri": "http://edamontology.org/data_0943"
+    },
+    {
+      "alternatives": [],
+      "confidence": "high",
+      "description": "Thermo RAW vendor format accepted directly.",
+      "evidence_ids": [
+        "E05",
+        "E09",
+        "E01"
+      ],
+      "generic_function_id": "F01",
+      "pointer": "/function/0/input/2/format/0",
+      "rationale": "SearchHandler detects Thermo RAW by extension and routes to bundled ThermoRawFileParser; README states raw conversion support.",
+      "term": "Thermo RAW",
+      "uri": "http://edamontology.org/format_3712"
+    },
+    {
+      "alternatives": [
+        {
+          "reason": "Generic sequence-search hits; the peptide-specific concept is more precise.",
+          "term": "Sequence search results",
+          "uri": "http://edamontology.org/data_0857"
+        }
+      ],
+      "confidence": "high",
+      "description": "Per-engine peptide identification results.",
+      "evidence_ids": [
+        "E04"
+      ],
+      "generic_function_id": "F01",
+      "pointer": "/function/0/output/0/data",
+      "rationale": "Definition covers identifications with supporting evidence from comparing spectra to a sequence database; matches the result files.",
+      "term": "Peptide identification",
+      "uri": "http://edamontology.org/data_0945"
+    },
+    {
+      "alternatives": [],
+      "confidence": "high",
+      "description": "mzIdentML result files from MS-GF+, MyriMatch, MS Amanda, Tide, MetaMorpheus.",
+      "evidence_ids": [
+        "E04"
+      ],
+      "generic_function_id": "F01",
+      "pointer": "/function/0/output/0/format/0",
+      "rationale": "Multiple engines emit .mzid/.mzID; mzIdentML is the standard interchange format they implement.",
+      "term": "mzIdentML",
+      "uri": "http://edamontology.org/format_3247"
+    },
+    {
+      "alternatives": [],
+      "confidence": "high",
+      "description": "pepXML results from OMSSA, Comet, X!Tandem, MyriMatch.",
+      "evidence_ids": [
+        "E04"
+      ],
+      "generic_function_id": "F01",
+      "pointer": "/function/0/output/0/format/1",
+      "rationale": "Comet default .comet.pep.xml; OMSSA selected output includes pepXML; MyriMatch pepXML branch.",
+      "term": "pepXML",
+      "uri": "http://edamontology.org/format_3655"
+    },
+    {
+      "alternatives": [],
+      "confidence": "medium",
+      "description": "Tabular result files from Sage and CSV-output engine configurations.",
+      "evidence_ids": [
+        "E04"
+      ],
+      "generic_function_id": "F01",
+      "pointer": "/function/0/output/1/data",
+      "rationale": "Same content class (identifications), different serialization; kept separate from the structured-formats item per one-data-item-per-representation rule.",
+      "term": "Peptide identification",
+      "uri": "http://edamontology.org/data_0945"
+    },
+    {
+      "alternatives": [],
+      "confidence": "high",
+      "description": "TSV results (Sage).",
+      "evidence_ids": [
+        "E04"
+      ],
+      "generic_function_id": "F01",
+      "pointer": "/function/0/output/1/format/0",
+      "rationale": "Sage output is .sage.tsv; MS Amanda csv is separate serialization handled under CSV in F02/F01 depending on engine config.",
+      "term": "TSV",
+      "uri": "http://edamontology.org/format_3475"
+    },
+    {
+      "alternatives": [],
+      "confidence": "high",
+      "description": "De novo peptide sequencing mode via bundled Novor and DirecTag.",
+      "evidence_ids": [
+        "E07",
+        "E08",
+        "E02"
+      ],
+      "generic_function_id": "F02",
+      "pointer": "/function/1/operation/0",
+      "rationale": "Novor derives peptide sequences from MS/MS spectra without a database; matches the EDAM definition verbatim in intent.",
+      "term": "de Novo sequencing",
+      "uri": "http://edamontology.org/operation_3644"
+    },
+    {
+      "alternatives": [],
+      "confidence": "high",
+      "description": "MGF spectra input for de novo sequencing.",
+      "evidence_ids": [
+        "E07"
+      ],
+      "generic_function_id": "F02",
+      "pointer": "/function/1/input/0/data",
+      "rationale": "NovorProcessBuilder takes an mgf spectrum file.",
+      "term": "Mass spectrum",
+      "uri": "http://edamontology.org/data_0943"
+    },
+    {
+      "alternatives": [],
+      "confidence": "high",
+      "description": "MGF format consumed by Novor/DirecTag.",
+      "evidence_ids": [
+        "E07"
+      ],
+      "generic_function_id": "F02",
+      "pointer": "/function/1/input/0/format/0",
+      "rationale": "Process builder constructor parameter named mgfFile.",
+      "term": "MGF",
+      "uri": "http://edamontology.org/format_3651"
+    },
+    {
+      "alternatives": [
+        {
+          "reason": "Too broad; output is sequence derivation results.",
+          "term": "Peptide property",
+          "uri": "http://edamontology.org/data_2979"
+        }
+      ],
+      "confidence": "medium",
+      "description": "De novo peptide sequence output.",
+      "evidence_ids": [
+        "E07",
+        "E08"
+      ],
+      "generic_function_id": "F02",
+      "pointer": "/function/1/output/0/data",
+      "rationale": "Novor CSV contains derived peptide sequences with scores; DirecTag writes sequence tags. Peptide identification is the closest emitted concept for derived peptide sequences.",
+      "term": "Peptide identification",
+      "uri": "http://edamontology.org/data_0945"
+    },
+    {
+      "alternatives": [],
+      "confidence": "high",
+      "description": "Novor CSV output.",
+      "evidence_ids": [
+        "E07",
+        "E04"
+      ],
+      "generic_function_id": "F02",
+      "pointer": "/function/1/output/0/format/0",
+      "rationale": ".novor.csv file name; DirecTag .tags has no EDAM concept and is not asserted.",
+      "term": "CSV",
+      "uri": "http://edamontology.org/format_3752"
+    },
+    {
+      "alternatives": [
+        {
+          "reason": "Reformatting within same representation family; conversion between raw and open standards is the broader, correct fit.",
+          "term": "Data formatting",
+          "uri": "http://edamontology.org/operation_0335"
+        }
+      ],
+      "confidence": "medium",
+      "description": "Convert vendor raw spectra to open formats.",
+      "evidence_ids": [
+        "E05",
+        "E09"
+      ],
+      "generic_function_id": "F03",
+      "pointer": "/function/2/operation/0",
+      "rationale": "Direct conversion of data from one form to another; no spectrum-specific conversion concept exists in this EDAM version.",
+      "term": "Conversion",
+      "uri": "http://edamontology.org/operation_3434"
+    },
+    {
+      "alternatives": [],
+      "confidence": "medium",
+      "description": "Vendor raw MS files.",
+      "evidence_ids": [
+        "E05"
+      ],
+      "generic_function_id": "F03",
+      "pointer": "/function/2/input/0/data",
+      "rationale": "Content is spectral data in proprietary encoding.",
+      "term": "Mass spectrum",
+      "uri": "http://edamontology.org/data_0943"
+    },
+    {
+      "alternatives": [],
+      "confidence": "high",
+      "description": "Thermo RAW input.",
+      "evidence_ids": [
+        "E05",
+        "E09"
+      ],
+      "generic_function_id": "F03",
+      "pointer": "/function/2/input/0/format/0",
+      "rationale": "Bundled ThermoRawFileParser handles Thermo RAW; other vendors only via msconvert (GUI) and not asserted.",
+      "term": "Thermo RAW",
+      "uri": "http://edamontology.org/format_3712"
+    },
+    {
+      "alternatives": [],
+      "confidence": "high",
+      "description": "Converted spectra.",
+      "evidence_ids": [
+        "E09"
+      ],
+      "generic_function_id": "F03",
+      "pointer": "/function/2/output/0/data",
+      "rationale": "Output files are mgf/mzml spectral data.",
+      "term": "Mass spectrum",
+      "uri": "http://edamontology.org/data_0943"
+    },
+    {
+      "alternatives": [],
+      "confidence": "high",
+      "description": "MGF output option.",
+      "evidence_ids": [
+        "E09"
+      ],
+      "generic_function_id": "F03",
+      "pointer": "/function/2/output/0/format/0",
+      "rationale": "Converter writes .mgf when output format is mgf.",
+      "term": "MGF",
+      "uri": "http://edamontology.org/format_3651"
+    },
+    {
+      "alternatives": [],
+      "confidence": "high",
+      "description": "mzML output option.",
+      "evidence_ids": [
+        "E09"
+      ],
+      "generic_function_id": "F03",
+      "pointer": "/function/2/output/0/format/1",
+      "rationale": "Converter writes .mzml otherwise.",
+      "term": "mzML",
+      "uri": "http://edamontology.org/format_3244"
+    },
+    {
+      "alternatives": [
+        {
+          "reason": "Decoys are systematic reversals, not random draws; rejected.",
+          "term": "Random sequence generation",
+          "uri": "http://edamontology.org/operation_0364"
+        }
+      ],
+      "confidence": "medium",
+      "description": "Generate target-decoy FASTA and database reports.",
+      "evidence_ids": [
+        "E10"
+      ],
+      "generic_function_id": "F04",
+      "pointer": "/function/3/operation/0",
+      "rationale": "Decoy sequences are generated and written; no target-decoy-specific operation exists in this EDAM version (data_3649 absent too).",
+      "term": "Sequence generation",
+      "uri": "http://edamontology.org/operation_0230"
+    },
+    {
+      "alternatives": [],
+      "confidence": "high",
+      "description": "Input FASTA database.",
+      "evidence_ids": [
+        "E10"
+      ],
+      "generic_function_id": "F04",
+      "pointer": "/function/3/input/0/data",
+      "rationale": "FastaCLI in: FASTA file.",
+      "term": "Protein sequence record",
+      "uri": "http://edamontology.org/data_2886"
+    },
+    {
+      "alternatives": [],
+      "confidence": "high",
+      "description": "FASTA format.",
+      "evidence_ids": [
+        "E10",
+        "E02"
+      ],
+      "generic_function_id": "F04",
+      "pointer": "/function/3/input/0/format/0",
+      "rationale": "FastaCLIParams 'in': FASTA file.",
+      "term": "FASTA",
+      "uri": "http://edamontology.org/format_1929"
+    },
+    {
+      "alternatives": [],
+      "confidence": "medium",
+      "description": "Output: annotated/derived FASTA database and property report.",
+      "evidence_ids": [
+        "E10"
+      ],
+      "generic_function_id": "F04",
+      "pointer": "/function/3/output/0/data",
+      "rationale": "Target-decoy database remains protein sequence records.",
+      "term": "Protein sequence record",
+      "uri": "http://edamontology.org/data_2886"
+    },
+    {
+      "alternatives": [],
+      "confidence": "high",
+      "description": "FASTA output.",
+      "evidence_ids": [
+        "E10"
+      ],
+      "generic_function_id": "F04",
+      "pointer": "/function/3/output/0/format/0",
+      "rationale": "Generated database file is FASTA.",
+      "term": "FASTA",
+      "uri": "http://edamontology.org/format_1929"
+    },
+    {
+      "alternatives": [],
+      "confidence": "medium",
+      "description": "Generate a search parameters file from CLI arguments.",
+      "evidence_ids": [
+        "E11"
+      ],
+      "generic_function_id": "F05",
+      "pointer": "/function/4/operation/0",
+      "rationale": "Class doc: 'calling run will write the created parameters file'; constructs a data entity. No parameters-specific operation exists in this EDAM version.",
+      "term": "Generation",
+      "uri": "http://edamontology.org/operation_3429"
+    },
+    {
+      "alternatives": [
+        {
+          "reason": "Wrong content class: parameters file is not search results.",
+          "term": "Database search results",
+          "uri": "http://edamontology.org/data_2080"
+        }
+      ],
+      "confidence": "medium",
+      "description": "SearchGUI parameters file (.par): settings governing the search.",
+      "evidence_ids": [
+        "E11"
+      ],
+      "generic_function_id": "F05",
+      "pointer": "/function/4/output/0/data",
+      "rationale": "Concept mapping is imperfect (no EDAM Data concept for tool settings in EDAM 1.25) but the chosen concept is the closest fit; semantic adequacy is recorded as the top residual risk in unresolved claims.",
+      "term": "Sequence attribute",
+      "uri": "http://edamontology.org/data_2534"
+    },
+    {
+      "alternatives": [
+        {
+          "reason": "The .par file is XML-based, but the configuration-specific format is more precise.",
+          "term": "XML",
+          "uri": "http://edamontology.org/format_2332"
+        }
+      ],
+      "confidence": "medium",
+      "description": "Parameters file format.",
+      "evidence_ids": [
+        "E11"
+      ],
+      "generic_function_id": "F05",
+      "pointer": "/function/4/output/0/format/0",
+      "rationale": "The .par file stores software-specific settings; matches 'configuration file used by various programs to store settings'.",
+      "term": "Configuration file format",
+      "uri": "http://edamontology.org/format_4005"
+    }
+  ],
+  "blockers": [],
+  "evidence": [
+    {
+      "id": "E01",
+      "kind": "documentation",
+      "line_end": 66,
+      "line_start": 60,
+      "path": "README.md",
+      "summary": "SearchCLI is the command-line interface for pipeline use; GUI is the primary interface for smaller projects.",
+      "url": "https://github.com/compomics/searchgui/blob/3b4021a2b8f83439da830d2140860c90b72bc382/README.md"
+    },
+    {
+      "id": "E02",
+      "kind": "code",
+      "line_end": 85,
+      "line_start": 19,
+      "path": "src/main/java/eu/isas/searchgui/cmd/SearchCLIParams.java",
+      "summary": "SearchCLIParams enum defines all CLI options: mandatory spectrum_files/fasta_file/output_folder/config_folder, per-engine toggles (omssa, xtandem, msgf, ms_amanda, myrimatch, comet, tide, andromeda, meta_morpheus, sage, novor, directag), location overrides, mgf handling, output packaging.",
+      "url": "https://github.com/compomics/searchgui/blob/3b4021a2b8f83439da830d2140860c90b72bc382/src/main/java/eu/isas/searchgui/cmd/SearchCLIParams.java"
+    },
+    {
+      "id": "E03",
+      "kind": "code",
+      "line_end": 230,
+      "line_start": 155,
+      "path": "src/main/java/eu/isas/searchgui/cmd/SearchCLI.java",
+      "summary": "SearchCLI run(): saves identification parameters, applies mgf/output/user settings, constructs SearchHandler with per-engine enable flags and locations.",
+      "url": "https://github.com/compomics/searchgui/blob/3b4021a2b8f83439da830d2140860c90b72bc382/src/main/java/eu/isas/searchgui/cmd/SearchCLI.java"
+    },
+    {
+      "id": "E04",
+      "kind": "code",
+      "line_end": 1660,
+      "line_start": 1364,
+      "path": "src/main/java/eu/isas/searchgui/SearchHandler.java",
+      "summary": "Per-engine result file naming: OMSSA (selected format), X!Tandem .t.xml, Comet pepXML/pin/SQT/TXT, Tide txt/mzid/pepXML/sqt/pin, Andromeda .res, MetaMorpheus .mzID, Novor .novor.csv, DirecTag .tags, MS-GF+ .msgf.mzid, MS Amanda mzid.gz/csv, MyriMatch mzid/pepXML, Sage .sage.tsv.",
+      "url": "https://github.com/compomics/searchgui/blob/3b4021a2b8f83439da830d2140860c90b72bc382/src/main/java/eu/isas/searchgui/SearchHandler.java"
+    },
+    {
+      "id": "E05",
+      "kind": "code",
+      "line_end": 2800,
+      "line_start": 2687,
+      "path": "src/main/java/eu/isas/searchgui/SearchHandler.java",
+      "summary": "Raw file conversion stage: Thermo RAW via bundled ThermoRawFileParser producing mgf or mzML; other vendors via msconvert with configured format.",
+      "url": "https://github.com/compomics/searchgui/blob/3b4021a2b8f83439da830d2140860c90b72bc382/src/main/java/eu/isas/searchgui/SearchHandler.java"
+    },
+    {
+      "id": "E06",
+      "kind": "code",
+      "line_end": 2475,
+      "line_start": 2448,
+      "path": "src/main/java/eu/isas/searchgui/SearchHandler.java",
+      "summary": "Output packaging: results folder zipped unless OutputParameters.no_zip; DEFAULT_OUTPUT_FILE_NAME_ENDING '.zip'.",
+      "url": "https://github.com/compomics/searchgui/blob/3b4021a2b8f83439da830d2140860c90b72bc382/src/main/java/eu/isas/searchgui/SearchHandler.java"
+    },
+    {
+      "id": "E07",
+      "kind": "code",
+      "line_end": 160,
+      "line_start": 77,
+      "path": "src/main/java/eu/isas/searchgui/processbuilders/NovorProcessBuilder.java",
+      "summary": "NovorProcessBuilder runs novor.jar on an mgf spectrum file and parses 'writing output file' progress; output name .novor.csv per SearchHandler.",
+      "url": "https://github.com/compomics/searchgui/blob/3b4021a2b8f83439da830d2140860c90b72bc382/src/main/java/eu/isas/searchgui/processbuilders/NovorProcessBuilder.java"
+    },
+    {
+      "id": "E08",
+      "kind": "code",
+      "line_end": 1545,
+      "line_start": 1530,
+      "path": "src/main/java/eu/isas/searchgui/SearchHandler.java",
+      "summary": "DirecTag result file named spectrumFileName + '.tags'; run under DirecTag enable flag.",
+      "url": "https://github.com/compomics/searchgui/blob/3b4021a2b8f83439da830d2140860c90b72bc382/src/main/java/eu/isas/searchgui/SearchHandler.java"
+    },
+    {
+      "id": "E09",
+      "kind": "code",
+      "line_end": 115,
+      "line_start": 105,
+      "path": "src/main/java/eu/isas/searchgui/processbuilders/ThermoRawFileParserProcessBuilder.java",
+      "summary": "Converter writes .mgf or .mzml output depending on configured ThermoRawFileParserOutputFormat.",
+      "url": "https://github.com/compomics/searchgui/blob/3b4021a2b8f83439da830d2140860c90b72bc382/src/main/java/eu/isas/searchgui/processbuilders/ThermoRawFileParserProcessBuilder.java"
+    },
+    {
+      "id": "E10",
+      "kind": "code",
+      "line_end": 150,
+      "line_start": 120,
+      "path": "src/main/java/eu/isas/searchgui/cmd/FastaCLI.java",
+      "summary": "FastaCLI extracts FASTA summary, writes database properties, and when -decoy is set generates the concatenated target-decoy database via DecoyConverter.",
+      "url": "https://github.com/compomics/searchgui/blob/3b4021a2b8f83439da830d2140860c90b72bc382/src/main/java/eu/isas/searchgui/cmd/FastaCLI.java"
+    },
+    {
+      "id": "E11",
+      "kind": "code",
+      "line_end": 45,
+      "line_start": 1,
+      "path": "src/main/java/eu/isas/searchgui/cmd/IdentificationParametersCLI.java",
+      "summary": "IdentificationParametersCLI constructs search parameters and writes the created parameters file (run() persists .par).",
+      "url": "https://github.com/compomics/searchgui/blob/3b4021a2b8f83439da830d2140860c90b72bc382/src/main/java/eu/isas/searchgui/cmd/IdentificationParametersCLI.java"
+    }
+  ],
+  "excluded": [
+    {
+      "description": "PathSettingsCLI (configures SearchGUI folder locations)",
+      "evidence_ids": [
+        "E02"
+      ],
+      "reason": "Environment/file-handling configuration, not a user-facing scientific function."
+    },
+    {
+      "description": "GUI-only msconvert conversion for non-Thermo vendor raw files",
+      "evidence_ids": [
+        "E05",
+        "E01"
+      ],
+      "reason": "Implemented via external ProteoWizard installation and only reachable through the GUI; converter invocation itself is external and conditional."
+    },
+    {
+      "description": "PeptideShaker launch from SearchGUI results",
+      "evidence_ids": [
+        "E04"
+      ],
+      "reason": "Delegates to the separate PeptideShaker tool rather than a SearchGUI capability."
+    }
+  ],
+  "existing_annotation_comparison": {
+    "differences": [
+      {
+        "aspect": "Mass spectrum visualisation",
+        "existing": "declared",
+        "proposed": "omitted",
+        "reason": "No spectrum-viewing capability found in source; SearchGUI displays progress and reports only."
+      },
+      {
+        "aspect": "Validation of peptide-spectrum matches / Target-Decoy",
+        "existing": "declared",
+        "proposed": "omitted",
+        "reason": "Target-decoy handling here is database file generation (FastaCLI), not FDR estimation; validation is PeptideShaker's role."
+      },
+      {
+        "aspect": "Blind peptide database search",
+        "existing": "declared",
+        "proposed": "omitted",
+        "reason": "No unrestrictive-modification search path found in SearchGUI source; engine-level feature dependent on engine configuration."
+      },
+      {
+        "aspect": "Raw file conversion",
+        "existing": "not declared",
+        "proposed": "added as F03",
+        "reason": "Bundled ThermoRawFileParser integration with mgf/mzML output is implemented in SearchHandler."
+      },
+      {
+        "aspect": "FASTA target-decoy generation",
+        "existing": "not declared",
+        "proposed": "added as F04",
+        "reason": "FastaCLI implements database summarisation and decoy concatenation."
+      },
+      {
+        "aspect": "Parameters file creation",
+        "existing": "not declared",
+        "proposed": "added as F05",
+        "reason": "IdentificationParametersCLI writes .par files; mapped at low confidence pending review."
+      }
+    ],
+    "summary": "Registry entry declares 7 operations across one function; the independent extraction supports peptide database search and de novo sequencing but finds no evidence for mass spectrum visualisation or PSM validation as SearchGUI capabilities (both belong to downstream PeptideShaker), and identifies raw conversion, decoy generation and parameters-file creation as additional functions."
+  },
+  "generic_functions": [
+    {
+      "evidence_ids": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E06"
+      ],
+      "id": "F01",
+      "inputs": [
+        {
+          "data": "MS/MS spectrum files (mgf or mzML)",
+          "formats": [
+            "mgf",
+            "mzML"
+          ]
+        },
+        {
+          "data": "protein sequence database (FASTA)",
+          "formats": [
+            "FASTA"
+          ]
+        },
+        {
+          "data": "Thermo RAW input files (converted in-run)",
+          "formats": [
+            "Thermo RAW"
+          ]
+        }
+      ],
+      "mode": "SearchCLI: multi-engine peptide identification from MS/MS spectra and a protein sequence database",
+      "operations": [
+        "run one or more bundled/external search engines (OMSSA, X!Tandem, MS-GF+, MS Amanda, MyriMatch, Comet, Tide, Andromeda, MetaMorpheus, Sage) on spectrum files against a FASTA database",
+        "convert Thermo RAW input files to mgf/mzML before searching (bundled ThermoRawFileParser; msconvert for other vendors)",
+        "run makeblastdb when required by engines",
+        "package per-engine result files into a gzipped output archive"
+      ],
+      "outputs": [
+        {
+          "data": "per-engine peptide identification result files (mzIdentML, pepXML, TSV, CSV and engine-specific forms)",
+          "formats": [
+            "mzIdentML",
+            "pepXML",
+            "TSV",
+            "CSV"
+          ]
+        },
+        {
+          "data": "zip archive of all search results",
+          "formats": [
+            "ZIP format",
+            "GZIP format"
+          ]
+        }
+      ]
+    },
+    {
+      "evidence_ids": [
+        "E01",
+        "E02",
+        "E07",
+        "E08"
+      ],
+      "id": "F02",
+      "inputs": [
+        {
+          "data": "MS/MS spectrum files (mgf)",
+          "formats": [
+            "mgf"
+          ]
+        }
+      ],
+      "mode": "De novo peptide sequencing via bundled Novor and DirecTag",
+      "operations": [
+        "run Novor de novo sequencing on mgf spectrum files",
+        "run DirecTag peptide sequence tag inference on mgf spectrum files"
+      ],
+      "outputs": [
+        {
+          "data": "de novo peptide sequences / sequence tags (Novor CSV; DirecTag .tags)",
+          "formats": [
+            "CSV"
+          ]
+        }
+      ]
+    },
+    {
+      "evidence_ids": [
+        "E01",
+        "E05",
+        "E09"
+      ],
+      "id": "F03",
+      "inputs": [
+        {
+          "data": "vendor raw MS data files (Thermo RAW; other vendors via msconvert)",
+          "formats": [
+            "Thermo RAW"
+          ]
+        }
+      ],
+      "mode": "Raw spectrum file conversion (Thermo RAW to mgf/mzML)",
+      "operations": [
+        "convert Thermo RAW files to mgf or mzML with the bundled ThermoRawFileParser; other vendor raw files via msconvert when configured (GUI only)"
+      ],
+      "outputs": [
+        {
+          "data": "converted spectrum files",
+          "formats": [
+            "MGF",
+            "mzML"
+          ]
+        }
+      ]
+    },
+    {
+      "evidence_ids": [
+        "E01",
+        "E10"
+      ],
+      "id": "F04",
+      "inputs": [
+        {
+          "data": "protein sequence database (FASTA)",
+          "formats": [
+            "FASTA"
+          ]
+        }
+      ],
+      "mode": "FastaCLI: FASTA database summary and target-decoy generation",
+      "operations": [
+        "extract and report FASTA database properties",
+        "generate concatenated target-decoy FASTA database with configurable suffix"
+      ],
+      "outputs": [
+        {
+          "data": "database property report; target-decoy FASTA database",
+          "formats": [
+            "FASTA"
+          ]
+        }
+      ]
+    },
+    {
+      "evidence_ids": [
+        "E01",
+        "E11"
+      ],
+      "id": "F05",
+      "inputs": [
+        {
+          "data": "search settings given as CLI arguments (optionally seeded from an existing .par file)",
+          "formats": []
+        }
+      ],
+      "mode": "IdentificationParametersCLI: create search parameters file",
+      "operations": [
+        "construct and write a SearchGUI identification parameters (.par) file from command line arguments"
+      ],
+      "outputs": [
+        {
+          "data": "SearchGUI identification parameters file",
+          "formats": [
+            "XML"
+          ]
+        }
+      ]
+    }
+  ],
+  "inspection": {
+    "entry_points": [
+      "eu.isas.searchgui.cmd.SearchCLI",
+      "eu.isas.searchgui.cmd.FastaCLI",
+      "eu.isas.searchgui.cmd.IdentificationParametersCLI",
+      "eu.isas.searchgui.cmd.PathSettingsCLI",
+      "eu.isas.searchgui.gui.SearchGUI (Swing GUI)"
+    ],
+    "files_inspected": [
+      "https://github.com/compomics/searchgui/blob/3b4021a2b8f83439da830d2140860c90b72bc382/README.md",
+      "https://github.com/compomics/searchgui/blob/3b4021a2b8f83439da830d2140860c90b72bc382/pom.xml",
+      "https://github.com/compomics/searchgui/blob/3b4021a2b8f83439da830d2140860c90b72bc382/src/main/java/eu/isas/searchgui/cmd/SearchCLI.java",
+      "https://github.com/compomics/searchgui/blob/3b4021a2b8f83439da830d2140860c90b72bc382/src/main/java/eu/isas/searchgui/cmd/SearchCLIParams.java",
+      "https://github.com/compomics/searchgui/blob/3b4021a2b8f83439da830d2140860c90b72bc382/src/main/java/eu/isas/searchgui/cmd/FastaCLI.java",
+      "https://github.com/compomics/searchgui/blob/3b4021a2b8f83439da830d2140860c90b72bc382/src/main/java/eu/isas/searchgui/cmd/FastaCLIParams.java",
+      "https://github.com/compomics/searchgui/blob/3b4021a2b8f83439da830d2140860c90b72bc382/src/main/java/eu/isas/searchgui/cmd/IdentificationParametersCLI.java",
+      "https://github.com/compomics/searchgui/blob/3b4021a2b8f83439da830d2140860c90b72bc382/src/main/java/eu/isas/searchgui/SearchHandler.java",
+      "https://github.com/compomics/searchgui/blob/3b4021a2b8f83439da830d2140860c90b72bc382/src/main/java/eu/isas/searchgui/processbuilders/SearchGUIProcessBuilder.java",
+      "https://github.com/compomics/searchgui/blob/3b4021a2b8f83439da830d2140860c90b72bc382/src/main/java/eu/isas/searchgui/processbuilders/ThermoRawFileParserProcessBuilder.java",
+      "https://github.com/compomics/searchgui/blob/3b4021a2b8f83439da830d2140860c90b72bc382/src/main/java/eu/isas/searchgui/processbuilders/NovorProcessBuilder.java",
+      "https://github.com/compomics/searchgui/blob/3b4021a2b8f83439da830d2140860c90b72bc382/src/main/java/eu/isas/searchgui/processbuilders/MakeblastdbProcessBuilder.java"
+    ],
+    "limitations": [
+      "Version alignment unknown: no tags/releases on GitHub; pom.xml at pinned commit reports 4.3.17 while bio.tools registers 2.2.2.",
+      "GUI event-flow of SearchGUI.java (large Swing class) not traced line-by-line; GUI-only msconvert path taken from README and dispatch code.",
+      "PathSettingsCLI (output folder configuration) inspected only at option-list level; treated as file handling, not curated as a function.",
+      "Per-engine process builders not individually read for all 11 engines; engine selection and output naming verified via SearchCLIParams and SearchHandler helpers."
+    ],
+    "scope": "Static inspection of master head commit 3b4021a (49 Java sources + bundled search engine resources). CLI entry points traced in full (SearchCLI, FastaCLI, IdentificationParametersCLI); SearchHandler orchestration sampled (raw conversion, per-engine dispatch, output naming, zip packaging); GUI-only features covered via README and SearchGUIProcessBuilder dispatch."
+  },
+  "parameters": [
+    {
+      "allowed_values": [],
+      "default_source": null,
+      "default_value": null,
+      "description": "Spectrum files (mgf or mzML), comma-separated list or a folder.",
+      "generic_function_ids": [
+        "F01"
+      ],
+      "id": "P01",
+      "name": "spectrum_files",
+      "value_evidence_ids": [
+        "E02"
+      ],
+      "value_type": "string"
+    },
+    {
+      "allowed_values": [],
+      "description": "Complete path to the FASTA file.",
+      "generic_function_ids": [
+        "F01"
+      ],
+      "id": "P02",
+      "name": "fasta_file",
+      "value_evidence_ids": [
+        "E02"
+      ],
+      "value_type": "string"
+    },
+    {
+      "allowed_values": [],
+      "description": "Output folder for search results.",
+      "generic_function_ids": [
+        "F01"
+      ],
+      "id": "P03",
+      "name": "output_folder",
+      "value_evidence_ids": [
+        "E02"
+      ],
+      "value_type": "string"
+    },
+    {
+      "allowed_values": [
+        "0",
+        "1"
+      ],
+      "default_source": "code_default",
+      "default_value": "0",
+      "description": "Per-engine on/off toggle, 0 or 1, all default 0 (off).",
+      "generic_function_ids": [
+        "F01"
+      ],
+      "id": "P04",
+      "name": "<engine> (omssa, xtandem, msgf, ms_amanda, myrimatch, comet, tide, andromeda, meta_morpheus, sage)",
+      "value_evidence_ids": [
+        "E02"
+      ],
+      "value_type": "enum"
+    },
+    {
+      "allowed_values": [],
+      "default_source": "documented_default",
+      "description": "Number of processing threads; default: number of cores.",
+      "generic_function_ids": [
+        "F01"
+      ],
+      "id": "P05",
+      "name": "threads",
+      "value_evidence_ids": [
+        "E02"
+      ],
+      "value_type": "int"
+    },
+    {
+      "allowed_values": [
+        "0",
+        "1"
+      ],
+      "default_source": "code_default",
+      "default_value": "1",
+      "description": "Gzip result files, 0 or 1, default 1.",
+      "generic_function_ids": [
+        "F01"
+      ],
+      "id": "P06",
+      "name": "output_gzip",
+      "value_evidence_ids": [
+        "E02"
+      ],
+      "value_type": "enum"
+    },
+    {
+      "allowed_values": [
+        "0",
+        "1",
+        "2"
+      ],
+      "default_source": "code_default",
+      "default_value": "0",
+      "description": "Result packaging mode (zip options from OutputParameters), default 0.",
+      "generic_function_ids": [
+        "F01"
+      ],
+      "id": "P07",
+      "name": "output_option",
+      "value_evidence_ids": [
+        "E02",
+        "E06"
+      ],
+      "value_type": "enum"
+    },
+    {
+      "allowed_values": [],
+      "description": "Path to the identification parameters (.par) file.",
+      "generic_function_ids": [
+        "F01"
+      ],
+      "id": "P08",
+      "name": "identification_parameters",
+      "value_evidence_ids": [
+        "E02",
+        "E03"
+      ],
+      "value_type": "string"
+    },
+    {
+      "allowed_values": [
+        "0",
+        "1"
+      ],
+      "default_source": "code_default",
+      "default_value": "0",
+      "description": "Turn Novor de novo sequencing on or off, 0/1, default 0.",
+      "generic_function_ids": [
+        "F02"
+      ],
+      "id": "P09",
+      "name": "novor",
+      "value_evidence_ids": [
+        "E02"
+      ],
+      "value_type": "enum"
+    },
+    {
+      "allowed_values": [
+        "0",
+        "1"
+      ],
+      "default_source": "code_default",
+      "default_value": "0",
+      "description": "Turn DirecTag tag generation on or off, 0/1, default 0.",
+      "generic_function_ids": [
+        "F02"
+      ],
+      "id": "P10",
+      "name": "directag",
+      "value_evidence_ids": [
+        "E02"
+      ],
+      "value_type": "enum"
+    },
+    {
+      "allowed_values": [
+        "mgf",
+        "mzml"
+      ],
+      "description": "Target format for RAW conversion: mgf or mzml; set via SearchGUI conversion settings.",
+      "generic_function_ids": [
+        "F03"
+      ],
+      "id": "P11",
+      "name": "output_format (ThermoRawFileParser)",
+      "value_evidence_ids": [
+        "E09"
+      ],
+      "value_type": "enum"
+    },
+    {
+      "allowed_values": [],
+      "default_source": "code_default",
+      "default_value": false,
+      "description": "Create a concatenated target-decoy database, flag (no argument).",
+      "generic_function_ids": [
+        "F04"
+      ],
+      "id": "P12",
+      "name": "decoy",
+      "value_evidence_ids": [
+        "E10"
+      ],
+      "value_type": "bool"
+    },
+    {
+      "allowed_values": [],
+      "default_source": "code_default",
+      "default_value": "_concatenated_target_decoy",
+      "description": "Target-decoy file name suffix, default '_concatenated_target_decoy'.",
+      "generic_function_ids": [
+        "F04"
+      ],
+      "id": "P13",
+      "name": "decoy_suffix",
+      "value_evidence_ids": [
+        "E10"
+      ],
+      "value_type": "string"
+    },
+    {
+      "allowed_values": [],
+      "description": "Output path of the generated parameters file (mandatory).",
+      "generic_function_ids": [
+        "F05"
+      ],
+      "id": "P14",
+      "name": "out",
+      "value_evidence_ids": [
+        "E11"
+      ],
+      "value_type": "string"
+    }
+  ],
+  "provenance_version": "1.0.0",
+  "resources": {
+    "edam_url": "https://edamontology.org/EDAM.owl (local frozen snapshot resources/EDAM.owl, sha256 a3ebbd7df78f845854c285389f5e788bb6a4852bb50cc6f7a991843dbc538158, EDAM_1.25-20260626T1230Z)",
+    "schema_url": "https://raw.githubusercontent.com/bio-tools/biotoolsSchema/main/jsonschema/biotoolsj.json (local snapshot resources/biotoolsj.json, sha256 2b908392b7cbb48767edc930aa9d91d9d14de1e237793b2852b2c298ac3434bd)"
+  },
+  "run": {
+    "id": "searchgui-run-001",
+    "model": "Posit Assistant (Claude)",
+    "skill_version": "1.1.0",
+    "started_at": "2026-11-28T05:47:54Z"
+  },
+  "semantic_review": {
+    "human_review": "pending",
+    "notes": "Re-checked every annotation against inspected evidence: function grouping follows CLI entry points (SearchCLI, FastaCLI, IdentificationParametersCLI) plus in-run conversion; F01/F02 input formats verified from option text and process-builder constructors; output formats verified from SearchHandler naming helpers; low-confidence mappings (/function/4) intentionally retained at low confidence and excluded from high-confidence claims elsewhere. Engine toggles confirmed in SearchCLIParams; Thermo RAW routing confirmed in SearchHandler conversion stage. The proposal describes the pinned master commit, not registered version 2.2.2.",
+    "performed": true
+  },
+  "source": {
+    "candidates": [
+      {
+        "decision": "selected",
+        "reason": "Upstream repository referenced from the tool homepage; matches bio.tools identity.",
+        "url": "https://github.com/compomics/searchgui"
+      },
+      {
+        "decision": "rejected",
+        "reason": "Documentation page, not source.",
+        "url": "https://compomics.github.io/projects/searchgui.html#read-me"
+      },
+      {
+        "decision": "rejected",
+        "reason": "Third-party packaging channel, not upstream source.",
+        "url": "https://anaconda.org/bioconda/searchgui"
+      }
+    ],
+    "identity_rationale": "Entry homepage links to compomics.github.io/projects/searchgui.html; the GitHub repository compomics/searchgui is the upstream source (README, pom.xml artifact searchgui, package eu.isas.searchgui). No forks or mirrors used; no tags or releases published on GitHub, so the master default branch head is pinned.",
+    "revision": "3b4021a2b8f83439da830d2140860c90b72bc382",
+    "revision_type": "git_commit",
+    "subdirectory": null,
+    "tag": null,
+    "url": "https://github.com/compomics/searchgui",
+    "version_alignment": "unknown"
+  },
+  "status": "partial",
+  "tool": {
+    "biotoolsID": "searchgui",
+    "entry_url": "https://bio.tools/api/tool/searchgui/?format=json",
+    "registered_version": [
+      "2.2.2"
+    ],
+    "retrieved_at": "2026-11-28T05:47:54Z"
+  },
+  "unresolved": [
+    {
+      "candidates": [],
+      "description": "Engine-specific output formats beyond mzIdentML/pepXML/TSV/CSV (X!Tandem .t.xml, Comet .pin/.sqt, Tide .txt/.pin, OMSSA .oms/.omx, Andromeda .res, MS Amanda csv, MetaMorpheus .mzID) have no matching EDAM Format concepts in this EDAM version.",
+      "evidence_ids": [
+        "E04"
+      ],
+      "generic_function_id": "F01",
+      "reason": "No corresponding Format terms found by repeated lexical search (sqt, pin, tandem xml variants, omssa outputs); omitting unsupported formats rather than guessing."
+    },
+    {
+      "candidates": [
+        {
+          "description": "Sequence attribute / Configuration file format pair",
+          "reason": "Weakest mapping in the proposal; flagged low confidence."
+        }
+      ],
+      "description": "Input Data concept for a settings/.par file and operation concept for parameters-file creation.",
+      "evidence_ids": [
+        "E11"
+      ],
+      "generic_function_id": "F05",
+      "reason": "No EDAM Data concept for tool search parameters and no specific operation concept found in EDAM 1.25; recorded as low-confidence annotations pending human review instead."
+    }
+  ],
+  "validation": {
+    "checked_at": "2026-11-28T05:55:17.864917+00:00",
+    "errors": [],
+    "evidence_content_verified": false,
+    "resources": {
+      "entry_sha256": "2c9972dcba4769e4cc0046ff336631a6404d7749910c4e6605ecdb2d4e600f60",
+      "functions_draft_sha256": "2a2bc9c05e0c5e7e27027f364d6c9974843e24196507d869f4b8891bb0cd8567",
+      "index_built_at": "2026-11-28T05:34:22.135080+00:00",
+      "output_sha256": "c6c7a242e790ecd1bc4e76357d9a40bf71da7fb0b7ee7639b9449f553a64fbd4",
+      "owl_index": "/home/veits/devel/Bioinformatics/ELIXIR_EDAM/biotools_src2func/resources/edam-terms.json",
+      "owl_sha256": "a3ebbd7df78f845854c285389f5e788bb6a4852bb50cc6f7a991843dbc538158",
+      "owl_source": "/home/veits/devel/Bioinformatics/ELIXIR_EDAM/biotools_src2func/resources/EDAM.owl",
+      "provenance_draft_sha256": "fb1271ed131f4dccafda9a1c65574f8082adcfe619eade944ba89fdae6dcd587",
+      "schema_sha256": "2b908392b7cbb48767edc930aa9d91d9d14de1e237793b2852b2c298ac3434bd",
+      "validator_sha256": "8da332f5cb15c24f228aa91c5dd24847b1f6ce7feab37a8588d1838386b3c1b5",
+      "version_info": [
+        "1.25-20260626T1230Z"
+      ],
+      "version_iris": [
+        "http://edamontology.org/EDAM_1.25-20260626T1230Z"
+      ]
+    },
+    "semantic_correctness_verified": false,
+    "status": "pass",
+    "terms": [
+      {
+        "expected_branch": "operation",
+        "pointer": "/function/0/operation/0",
+        "status": "pass",
+        "term": "Peptide database search",
+        "term_key": [
+          "http://edamontology.org/operation_3646",
+          "Peptide database search"
+        ],
+        "uri": "http://edamontology.org/operation_3646"
+      },
+      {
+        "expected_branch": "data",
+        "pointer": "/function/0/input/0/data",
+        "status": "pass",
+        "term": "Mass spectrum",
+        "term_key": [
+          "http://edamontology.org/data_0943",
+          "Mass spectrum"
+        ],
+        "uri": "http://edamontology.org/data_0943"
+      },
+      {
+        "expected_branch": "format",
+        "pointer": "/function/0/input/0/format/0",
+        "status": "pass",
+        "term": "MGF",
+        "term_key": [
+          "http://edamontology.org/format_3651",
+          "MGF"
+        ],
+        "uri": "http://edamontology.org/format_3651"
+      },
+      {
+        "expected_branch": "format",
+        "pointer": "/function/0/input/0/format/1",
+        "status": "pass",
+        "term": "mzML",
+        "term_key": [
+          "http://edamontology.org/format_3244",
+          "mzML"
+        ],
+        "uri": "http://edamontology.org/format_3244"
+      },
+      {
+        "expected_branch": "data",
+        "pointer": "/function/0/input/1/data",
+        "status": "pass",
+        "term": "Protein sequence record",
+        "term_key": [
+          "http://edamontology.org/data_2886",
+          "Protein sequence record"
+        ],
+        "uri": "http://edamontology.org/data_2886"
+      },
+      {
+        "expected_branch": "format",
+        "pointer": "/function/0/input/1/format/0",
+        "status": "pass",
+        "term": "FASTA",
+        "term_key": [
+          "http://edamontology.org/format_1929",
+          "FASTA"
+        ],
+        "uri": "http://edamontology.org/format_1929"
+      },
+      {
+        "expected_branch": "data",
+        "pointer": "/function/0/input/2/data",
+        "status": "pass",
+        "term": "Mass spectrum",
+        "term_key": [
+          "http://edamontology.org/data_0943",
+          "Mass spectrum"
+        ],
+        "uri": "http://edamontology.org/data_0943"
+      },
+      {
+        "expected_branch": "format",
+        "pointer": "/function/0/input/2/format/0",
+        "status": "pass",
+        "term": "Thermo RAW",
+        "term_key": [
+          "http://edamontology.org/format_3712",
+          "Thermo RAW"
+        ],
+        "uri": "http://edamontology.org/format_3712"
+      },
+      {
+        "expected_branch": "data",
+        "pointer": "/function/0/output/0/data",
+        "status": "pass",
+        "term": "Peptide identification",
+        "term_key": [
+          "http://edamontology.org/data_0945",
+          "Peptide identification"
+        ],
+        "uri": "http://edamontology.org/data_0945"
+      },
+      {
+        "expected_branch": "format",
+        "pointer": "/function/0/output/0/format/0",
+        "status": "pass",
+        "term": "mzIdentML",
+        "term_key": [
+          "http://edamontology.org/format_3247",
+          "mzIdentML"
+        ],
+        "uri": "http://edamontology.org/format_3247"
+      },
+      {
+        "expected_branch": "format",
+        "pointer": "/function/0/output/0/format/1",
+        "status": "pass",
+        "term": "pepXML",
+        "term_key": [
+          "http://edamontology.org/format_3655",
+          "pepXML"
+        ],
+        "uri": "http://edamontology.org/format_3655"
+      },
+      {
+        "expected_branch": "data",
+        "pointer": "/function/0/output/1/data",
+        "status": "pass",
+        "term": "Peptide identification",
+        "term_key": [
+          "http://edamontology.org/data_0945",
+          "Peptide identification"
+        ],
+        "uri": "http://edamontology.org/data_0945"
+      },
+      {
+        "expected_branch": "format",
+        "pointer": "/function/0/output/1/format/0",
+        "status": "pass",
+        "term": "TSV",
+        "term_key": [
+          "http://edamontology.org/format_3475",
+          "TSV"
+        ],
+        "uri": "http://edamontology.org/format_3475"
+      },
+      {
+        "expected_branch": "operation",
+        "pointer": "/function/1/operation/0",
+        "status": "pass",
+        "term": "de Novo sequencing",
+        "term_key": [
+          "http://edamontology.org/operation_3644",
+          "de Novo sequencing"
+        ],
+        "uri": "http://edamontology.org/operation_3644"
+      },
+      {
+        "expected_branch": "data",
+        "pointer": "/function/1/input/0/data",
+        "status": "pass",
+        "term": "Mass spectrum",
+        "term_key": [
+          "http://edamontology.org/data_0943",
+          "Mass spectrum"
+        ],
+        "uri": "http://edamontology.org/data_0943"
+      },
+      {
+        "expected_branch": "format",
+        "pointer": "/function/1/input/0/format/0",
+        "status": "pass",
+        "term": "MGF",
+        "term_key": [
+          "http://edamontology.org/format_3651",
+          "MGF"
+        ],
+        "uri": "http://edamontology.org/format_3651"
+      },
+      {
+        "expected_branch": "data",
+        "pointer": "/function/1/output/0/data",
+        "status": "pass",
+        "term": "Peptide identification",
+        "term_key": [
+          "http://edamontology.org/data_0945",
+          "Peptide identification"
+        ],
+        "uri": "http://edamontology.org/data_0945"
+      },
+      {
+        "expected_branch": "format",
+        "pointer": "/function/1/output/0/format/0",
+        "status": "pass",
+        "term": "CSV",
+        "term_key": [
+          "http://edamontology.org/format_3752",
+          "CSV"
+        ],
+        "uri": "http://edamontology.org/format_3752"
+      },
+      {
+        "expected_branch": "operation",
+        "pointer": "/function/2/operation/0",
+        "status": "pass",
+        "term": "Conversion",
+        "term_key": [
+          "http://edamontology.org/operation_3434",
+          "Conversion"
+        ],
+        "uri": "http://edamontology.org/operation_3434"
+      },
+      {
+        "expected_branch": "data",
+        "pointer": "/function/2/input/0/data",
+        "status": "pass",
+        "term": "Mass spectrum",
+        "term_key": [
+          "http://edamontology.org/data_0943",
+          "Mass spectrum"
+        ],
+        "uri": "http://edamontology.org/data_0943"
+      },
+      {
+        "expected_branch": "format",
+        "pointer": "/function/2/input/0/format/0",
+        "status": "pass",
+        "term": "Thermo RAW",
+        "term_key": [
+          "http://edamontology.org/format_3712",
+          "Thermo RAW"
+        ],
+        "uri": "http://edamontology.org/format_3712"
+      },
+      {
+        "expected_branch": "data",
+        "pointer": "/function/2/output/0/data",
+        "status": "pass",
+        "term": "Mass spectrum",
+        "term_key": [
+          "http://edamontology.org/data_0943",
+          "Mass spectrum"
+        ],
+        "uri": "http://edamontology.org/data_0943"
+      },
+      {
+        "expected_branch": "format",
+        "pointer": "/function/2/output/0/format/0",
+        "status": "pass",
+        "term": "MGF",
+        "term_key": [
+          "http://edamontology.org/format_3651",
+          "MGF"
+        ],
+        "uri": "http://edamontology.org/format_3651"
+      },
+      {
+        "expected_branch": "format",
+        "pointer": "/function/2/output/0/format/1",
+        "status": "pass",
+        "term": "mzML",
+        "term_key": [
+          "http://edamontology.org/format_3244",
+          "mzML"
+        ],
+        "uri": "http://edamontology.org/format_3244"
+      },
+      {
+        "expected_branch": "operation",
+        "pointer": "/function/3/operation/0",
+        "status": "pass",
+        "term": "Sequence generation",
+        "term_key": [
+          "http://edamontology.org/operation_0230",
+          "Sequence generation"
+        ],
+        "uri": "http://edamontology.org/operation_0230"
+      },
+      {
+        "expected_branch": "data",
+        "pointer": "/function/3/input/0/data",
+        "status": "pass",
+        "term": "Protein sequence record",
+        "term_key": [
+          "http://edamontology.org/data_2886",
+          "Protein sequence record"
+        ],
+        "uri": "http://edamontology.org/data_2886"
+      },
+      {
+        "expected_branch": "format",
+        "pointer": "/function/3/input/0/format/0",
+        "status": "pass",
+        "term": "FASTA",
+        "term_key": [
+          "http://edamontology.org/format_1929",
+          "FASTA"
+        ],
+        "uri": "http://edamontology.org/format_1929"
+      },
+      {
+        "expected_branch": "data",
+        "pointer": "/function/3/output/0/data",
+        "status": "pass",
+        "term": "Protein sequence record",
+        "term_key": [
+          "http://edamontology.org/data_2886",
+          "Protein sequence record"
+        ],
+        "uri": "http://edamontology.org/data_2886"
+      },
+      {
+        "expected_branch": "format",
+        "pointer": "/function/3/output/0/format/0",
+        "status": "pass",
+        "term": "FASTA",
+        "term_key": [
+          "http://edamontology.org/format_1929",
+          "FASTA"
+        ],
+        "uri": "http://edamontology.org/format_1929"
+      },
+      {
+        "expected_branch": "operation",
+        "pointer": "/function/4/operation/0",
+        "status": "pass",
+        "term": "Generation",
+        "term_key": [
+          "http://edamontology.org/operation_3429",
+          "Generation"
+        ],
+        "uri": "http://edamontology.org/operation_3429"
+      },
+      {
+        "expected_branch": "data",
+        "pointer": "/function/4/output/0/data",
+        "status": "pass",
+        "term": "Sequence attribute",
+        "term_key": [
+          "http://edamontology.org/data_2534",
+          "Sequence attribute"
+        ],
+        "uri": "http://edamontology.org/data_2534"
+      },
+      {
+        "expected_branch": "format",
+        "pointer": "/function/4/output/0/format/0",
+        "status": "pass",
+        "term": "Configuration file format",
+        "term_key": [
+          "http://edamontology.org/format_4005",
+          "Configuration file format"
+        ],
+        "uri": "http://edamontology.org/format_4005"
+      }
+    ]
+  }
+}

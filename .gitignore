@@ -1,0 +1,5 @@
+.env
+results/
+
+# scratch dirs created by the batch driver
+__pycache__/

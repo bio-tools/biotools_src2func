@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "function": {
+        "type": "string",
+        "minLength": 1
+      },
+      "io": {
+        "type": "string"
+      },
+      "role": {
+        "enum": [
+          "operation",
+          "input.data",
+          "input.format",
+          "output.data",
+          "output.format"
+        ]
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1
+      },
+      "evidence": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "id",
+      "function",
+      "io",
+      "role",
+      "description",
+      "evidence"
+    ],
+    "additionalProperties": false
+  }
+}

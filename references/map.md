@@ -1,0 +1,5 @@
+# Mapping stage
+
+Input: compact generic claims and batched candidates from the frozen EDAM index. Output: exactly one mapping row per claim (contracts.md). No source history or existing annotations.
+
+Choose the most specific scientifically defensible concept in the correct branch (operation, data, format). Use label, definition, context and hierarchy, not lexical score alone. Candidate retrieval is not evidence of meaning. For ambiguity, request term details, children or a revised query; initially use five candidates per unique query. Do not invent IDs, use deprecated/root terms, substitute Topic for Operation, or confuse data with serialization. Use a broader term only if justified; if none fits, leave edam_id empty and confidence unresolved. Keep alternate candidate IDs and a concise reason for rejection/uncertainty in the rationale. Select high or medium confidence only. A mapping may be omitted by the builder if its parent operation or data claim is unresolved. Return IDs only, not labels/URIs; the builder retrieves them from the original ontology index. Do not alter extracted claims to fit the ontology. Do not read the OWL directly.
