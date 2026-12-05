@@ -70,7 +70,7 @@ Use your provider's model IDs. The extraction model also reviews in a fresh cont
 |---|---|
 | `biotools.json` | Final EDAM-annotated functions |
 | `provenance.json` | Evidence, parameter records and function links, review findings, unresolved claims and status |
-| `comparison.html` | Readable comparison and parameter section after running `python scripts/compare.py "$RUN"` |
+| `comparison.html` | Readable comparison and parameter section generated automatically after review |
 | `drafts/` | Candidate JSON, extraction and mapping tables, and `parameters.tsv` when collected |
 | `audit/` | Entry and pinned source metadata, inspection logs, validation, review, token usage and any refinement history |
 
@@ -114,7 +114,7 @@ python tools/review_gate.py --run "$RUN"
 
 The builder combines operations when the curated inputs and outputs match, including associated formats and the number of I/O items. A mode with no I/O claims can contribute to a single I/O-bearing function with the same operation set. Modes with unresolved I/O or multiple possible targets stay separate. Provenance records each merge and retains the evidence for every contributing claim at its output pointer.
 
-The independent reviewer checks EDAM terms found only in the registry entry. The final provenance records the result, rationale and links to the reviewed source. Run `python scripts/compare.py "$RUN"` to show these checks in the comparison HTML.
+The independent reviewer checks EDAM terms found only in the registry entry. The final provenance records the result, rationale and links to the reviewed source. The comparison HTML reflects the reviewed result after any automatic refinement. Run `python scripts/compare.py "$RUN"` to regenerate the report for an existing run.
 
 Successful review creates biotools.json and provenance.json. Candidate is not final until review gate passes. A rejected review writes review_failed provenance without biotools.json. Only merge the function field from the minimal tool object into a registry entry manually. Original entry remains unchanged.
 
@@ -126,7 +126,7 @@ For manual sessions, use `references/refine.md` to select changes and apply the 
 
 Use the reviewed `existing_annotation_comparison.registry_evidence` in `provenance.json` as a list of leads. For each `supported` term, compare its frozen EDAM definition and reviewed source ranges with the current claim and its function. Replace a broader mapping when the supported term fits the same claim more precisely. Add a claim when the evidence establishes a distinct operation or a missing input, output or format. Attach formats to the I/O item whose encoding the source confirms. Leave broader terms already covered by an emitted term in the comparison.
 
-Create a fresh run pinned to the same commit, scope and resource snapshot. Reuse unchanged drafts and inspection records from that pinned source. Reopen any newly cited ranges with the bounded reader and associate them with the affected claims in `evidence.tsv` and `claims.tsv`. Update `mappings.tsv` with the selected terms and rationale. Record the prior run ID and the reason for the revision in `run.json`. Build the revised candidate with `tools/build.py` and independently review it with `tools/run.py --resume-review` or the manual review commands above. Regenerate the comparison for the new run.
+Create a fresh run pinned to the same commit, scope and resource snapshot. Reuse unchanged drafts and inspection records from that pinned source. Reopen any newly cited ranges with the bounded reader and associate them with the affected claims in `evidence.tsv` and `claims.tsv`. Update `mappings.tsv` with the selected terms and rationale. Record the prior run ID and the reason for the revision in `run.json`. Build the revised candidate with `tools/build.py` and independently review it with `tools/run.py --resume-review` or the manual review commands above.
 
 ## Budget and accounting
 

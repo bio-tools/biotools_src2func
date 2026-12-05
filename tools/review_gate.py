@@ -4,6 +4,7 @@ from pathlib import Path
 from common import read,write,digest,now,need
 from run_files import artifact
 from build import check_schema,evidence_url
+from compare_report import write_run_report
 
 
 def registry_only(comparison):
@@ -50,7 +51,7 @@ def validate_registry_checks(checks,terms,ranges):
     need(expected==seen,'missing registry checks: '+', '.join(sorted(expected-seen)))
 
 
-def publish(run,review=None):
+def publish(run,review=None,*,render_report=True):
     run=Path(run)
     review_path=artifact(run,'review.json')
     pending_review=review is not None
@@ -74,7 +75,8 @@ def publish(run,review=None):
     for eid,e in evidence.items():
         if range_covered(ledger['ranges'],e['path'],e['line_start'],e['line_end']):covered.append(eid)
     op_evidence={eid for a in p['annotations'] if '/operation/' in a['pointer'] for eid in a['evidence_ids'] if evidence[eid]['kind'] in ('code','workflow','test')}
-    if review['decision']!='reject' and not any(f['severity']=='major' for f in review['findings']):
+    accepted=review['decision']!='reject' and not any(f['severity']=='major' for f in review['findings'])
+    if accepted:
         need(bool(op_evidence.intersection(covered)), 'review must inspect at least one full cited operation evidence range using the review reader')
     if pending_review:
         write(review_path,review)
@@ -92,12 +94,18 @@ def publish(run,review=None):
     p['semantic_review']=review;p['semantic_review']['human_review']='pending';p['semantic_review']['evidence_ranges_reviewed']=sorted(covered);p['semantic_review']['review_inspection']={k:v for k,v in ledger.items() if k!='ranges'};p['existing_annotation_comparison']['review']=review['comparison']
     if ledger['budget_exhausted']:
         p['limitations'].append('Review inspection budget exhausted');p['status']='partial' 
-    if review['decision']=='reject' or any(f['severity']=='major' for f in review['findings']):
+    if not accepted:
         artifact(run,'biotools.json').unlink(missing_ok=True)
-        p['status']='review_failed';write(artifact(run,'provenance.json'),p);return False
-    if review['decision']=='partial' or review['limitations']:
-        p['status']='partial';p['limitations'].extend(review['limitations'])
-    write(artifact(run,'biotools.json'),read(artifact(run,'candidate.json')));p['validation']['output_sha256']=digest(artifact(run,'biotools.json'));write(artifact(run,'provenance.json'),p);return True
+        p['status']='review_failed'
+    else:
+        if review['decision']=='partial' or review['limitations']:
+            p['status']='partial';p['limitations'].extend(review['limitations'])
+        write(artifact(run,'biotools.json'),read(artifact(run,'candidate.json')))
+        p['validation']['output_sha256']=digest(artifact(run,'biotools.json'))
+    write(artifact(run,'provenance.json'),p)
+    if render_report:
+        write_run_report(run)
+    return accepted
 
 
 def blocked(run,reason):

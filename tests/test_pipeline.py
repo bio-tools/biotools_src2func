@@ -64,6 +64,7 @@ class Pipeline(unittest.TestCase):
         self.drafts();self.mappings[1].update(edam_id='',confidence='unresolved');table(artifact(self.run,'mappings.tsv'),self.mappings,MAPPINGS);build(self.run,self.snap);p=read(artifact(self.run,'provenance.candidate.json'));self.assertEqual(p['status'],'partial');self.assertEqual(len(p['unresolved']),2)
     def test_reject(self):
         self.drafts();build(self.run,self.snap);self.review('reject');self.assertFalse(publish(self.run));self.assertFalse(artifact(self.run,'biotools.json').exists())
+        self.assertIn('status: <b>review_failed</b>',(self.run/'comparison.html').read_text())
     def test_major_finding_rejects_even_approve(self):
         self.drafts();build(self.run,self.snap);self.review('approve',[{'severity':'major','pointer':'scope','comment':'Incorrect function'}]);self.assertFalse(publish(self.run))
     def test_review_without_evidence_rejected(self):
@@ -97,8 +98,6 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(p['generic_functions'][0]['parameters'],['P01'])
         self.assertTrue((self.run/'drafts'/'parameters.tsv').is_file())
         self.assertTrue((self.run/'audit'/'review.json').is_file())
-        subprocess.run([sys.executable,str(ROOT/'scripts'/'compare.py'),str(self.run)],
-                              check=True,capture_output=True)
         html=(self.run/'comparison.html').read_text()
         self.assertIn('Parameters (1)',html)
         self.assertIn('threshold',html)
@@ -367,6 +366,9 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(refined['run']['registry_refinement']['claims'],{'C01':uri})
         self.assertEqual(read(artifact(self.run,'review.json'))['candidate_sha256'],digest(artifact(self.run,'candidate.json')))
         self.assertEqual(read(artifact(self.run,'registry-refinement')/'status.json')['status'],'applied')
+        html=(self.run/'comparison.html').read_text()
+        self.assertIn('compared from <span class="mono">biotools.json</span>',html)
+        self.assertNotIn('>Multiple sequence alignment</div>',html)
         baseline=artifact(self.run,'registry-refinement')/'baseline'
         self.assertEqual(read(baseline/'biotools.json')[0]['function'][0]['operation'][0]['term'],
                          'Multiple sequence alignment')

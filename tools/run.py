@@ -14,6 +14,7 @@ from run_files import artifact
 from edam_index import ensure,verify
 from edam_search import batch,search,compact,CLAIMS
 from build import build,FUNCTIONS,EVIDENCE,MAPPINGS,PARAMETERS,EXCLUDED,check_schema
+from compare_report import write_run_report
 from review_gate import publish,registry_only,validate_registry_checks,mark_unverified_registry_checks
 from registry_refinement import apply_plan,registry_roles
 from source_inspect import Inspector
@@ -326,8 +327,9 @@ class Runner:
                 attempt+=1
             ledger.replace(earlier/f'attempt-{attempt:03d}.json')
         review=self.review_candidate(self.run,p)
-        ok=publish(self.run,review)
+        ok=publish(self.run,review,render_report=False)
         ok=self.refine_registry(p,review) or ok
+        write_run_report(self.run)
         artifact(self.run,'failure.json').unlink(missing_ok=True)
         if ok:
             self.cleanup_repo()
@@ -387,7 +389,7 @@ class Runner:
             need(all(annotations.get(cid)==uri for cid,uri in applied.items()),
                  'some registry edits did not produce annotations')
             final_review=self.review_candidate(work,refined)
-            if not publish(work,final_review):
+            if not publish(work,final_review,render_report=False):
                 write(state,{'status':'review_failed'})
                 return False
             self.activate_refinement(work)
