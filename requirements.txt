@@ -1,2 +1,4 @@
 rdflib>=7,<8
 jsonschema>=4,<5
+tree-sitter>=0.25,<0.27
+tree-sitter-language-pack==0.13.0

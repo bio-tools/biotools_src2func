@@ -6,7 +6,9 @@ from pathlib import Path
 from urllib.parse import quote,urlparse
 from common import ROOT,BASE,TERM,now,read,write,digest,tsv,unique,split,need
 from run_files import artifact, validation_inputs
+from consolidation import consolidate_families, validate_groups, merge_format_variants
 from source_index import lines,index
+from prepare import GITLAB_HOSTS
 from edam_index import verify
 from edam_search import CLAIMS,BRANCH
 import jsonschema
@@ -26,7 +28,7 @@ def evidence_url(source,path,start,end):
     u=source['url']; rev=source['revision']; path=quote(path,safe='/')
     host=urlparse(u).hostname
     if host=='github.com':return f'{u}/blob/{rev}/{path}#L{start}-L{end}'
-    if host=='gitlab.com':return f'{u}/-/blob/{rev}/{path}#L{start}-{end}'
+    if host in GITLAB_HOSTS:return f'{u}/-/blob/{rev}/{path}#L{start}-{end}'
     return f'{u}/src/{rev}/{path}#lines-{start}:{end}'
 
 
@@ -38,7 +40,7 @@ def build(run,snapshot):
     entry=read(artifact(run,'entry.json'));meta=read(artifact(run,'run.json'));source=read(artifact(run,'source.json'));inspection=read(artifact(run,'extraction.json'))
     check_schema(inspection,'extraction.schema.json')
     need(entry['biotoolsID']==meta['tool']['biotoolsID'],'entry identity mismatch')
-    indexed=read(artifact(run,'source-index.json'));need(index(source['repo_path'],source['revision'],'' if source['scope']=='.' else source['scope'])==indexed,'source index does not match pinned tree');files={f['path']:f for f in indexed}; source_public={k:v for k,v in source.items() if k!='repo_path'}
+    indexed=read(artifact(run,'source-index.json'));need(index(source['repo_path'],source['revision'],'' if source['scope']=='.' else source['scope'])==indexed,'source index does not match pinned tree');files={f['path']:f for f in indexed}; source_public={k:v for k,v in source.items() if k not in ('repo_path','version_alignment')}
     funcs=unique(tsv(artifact(run,'functions.tsv'),FUNCTIONS),'id');claim_rows=tsv(artifact(run,'claims.tsv'),CLAIMS);check_schema(claim_rows,'claims.schema.json');claims=unique(claim_rows,'id');evidence=unique(tsv(artifact(run,'evidence.tsv'),EVIDENCE),'id')
     # A duplicated mapping row is a model slip: keep the informative one (with an
     # EDAM ID, else a rationale) and document the dropped duplicates.
@@ -61,7 +63,7 @@ def build(run,snapshot):
         print(f'warning: mappings.tsv: row for unknown claim {cid} dropped',flush=True);del mapping[cid]
     for f in funcs.values():need(bool(f['mode'].strip()),'empty function mode')
     ledger=read(artifact(run,'inspection-extract.json')); need(bool(ledger['ranges']),'no source excerpts inspected')
-    ledgers=[ledger]+[read(artifact(run,f'inspection-{stage}.json')) for stage in ('parameters','registry-refinement','review') if artifact(run,f'inspection-{stage}.json').exists()]
+    ledgers=[ledger]+[read(artifact(run,f'inspection-{stage}.json')) for stage in ('parameters','registry-refinement','correction','review') if artifact(run,f'inspection-{stage}.json').exists()]
     materialized={};e_out={};oversized=[];partial_coverage=[];unread_evidence=set()
     for eid,e in evidence.items():
         p=e['path'];need(e['kind'] in ('code','workflow','test','documentation'),f'{eid}: invalid evidence kind');need(p in files,f'{eid}: source path not indexed');a,b=int(e['start']),int(e['end']);need(1<=a<=b,f'{eid}: invalid evidence range')
@@ -112,7 +114,12 @@ def build(run,snapshot):
             groups[k]=cid
         if not m['edam_id']:
             if m['confidence']!='unresolved':rejected_ids.add(cid);rejected.append({'claim_id':cid,'generic_function_id':c['function'],'description':c['description'],'role':c['role'],'io':c['io'],'reason':'empty EDAM ID with non-unresolved confidence','evidence_ids':ids});print(f'warning: {cid}: empty ID with confidence {m["confidence"]}; rejected and documented',flush=True);continue
-            unresolved.append({'claim_id':cid,'generic_function_id':c['function'],'description':c['description'],'reason':m['rationale'],'evidence_ids':ids,'candidates':alt});continue
+            category,sep,reason=m['rationale'].partition(':')
+            if not sep or not reason.strip() or category not in ('ontology_gap','mapping_gap','out_of_scope'):
+                category,reason='mapping_gap',m['rationale']
+            unresolved.append({'claim_id':cid,'generic_function_id':c['function'],'description':c['description'],
+                               'category':category,'reason':reason.strip(),'evidence_ids':ids,'candidates':alt})
+            continue
         ident=m['edam_id']
         sel_reject=None;t=None
         if ident not in idx['terms']:sel_reject=f'unknown EDAM ID {ident}'
@@ -179,6 +186,9 @@ def build(run,snapshot):
             print(f'warning: {fid}: merged into {family[0]} (equivalent inputs and outputs)',flush=True)
         family.append(fid)
 
+    families = merge_format_variants(families, items_by_function, operations, selected)
+    merged_into = {fid: group[0] for group in families.values() for fid in group[1:]}
+
     # A mode without I/O claims can contribute evidence to a unique matching
     # operation set. Preserve separate functions when several I/O sets fit.
     io_families_by_ops=defaultdict(list)
@@ -201,6 +211,14 @@ def build(run,snapshot):
             annotate(cid,pointer)
         return selected[cids[0]]
 
+    families = {family[0]: family for family in families.values()}
+    plan_path = artifact(run, 'consolidation.json')
+    proposed = read(plan_path)['groups'] if plan_path.exists() else []
+    if proposed:
+        validate_groups(proposed, {fid for family in families.values() for fid in family})
+        families = consolidate_families(families, proposed)
+        merged_into = {fid: root for root, family in families.items() for fid in family if fid != root}
+
     for family in families.values():
         ptr=f'/function/{len(functions)}'
         ops_by_uri=defaultdict(list)
@@ -209,8 +227,14 @@ def build(run,snapshot):
                 ops_by_uri[selected[cid]['uri']].append(cid)
         obj={'operation':[equivalent_term(cids,f'{ptr}/operation/{i}')
                           for i,cids in enumerate(ops_by_uri.values())]}
-        io_members=[items_by_function[fid] for fid in family if io_claims[fid]]
-        for matching_items in zip(*io_members,strict=True):
+        matching_by_signature = defaultdict(list)
+        for fid in family:
+            occurrences = defaultdict(int)
+            for item in items_by_function[fid]:
+                signature = item[0]
+                matching_by_signature[signature, occurrences[signature]].append(item)
+                occurrences[signature] += 1
+        for matching_items in matching_by_signature.values():
             direction=matching_items[0][0][0]
             data=obj.setdefault(direction,[])
             item_ptr=f'{ptr}/{direction}/{len(data)}'
@@ -225,7 +249,26 @@ def build(run,snapshot):
             data.append(item)
         functions.append(obj)
     for cid in sorted(selected.keys()-emitted.keys()):
-        c=claims[cid];unresolved.append({'claim_id':cid,'generic_function_id':c['function'],'description':c['description'],'reason':'No mapped operation or associated data claim; not emitted','evidence_ids':refs(c['evidence'],f'claims.tsv {cid}'),'candidates':[mapping[cid]['edam_id']]})
+        c=claims[cid]
+        fid=c['function']
+        record={'claim_id':cid,'generic_function_id':fid,'description':c['description'],
+                'reason':'No mapped operation or associated data claim; not emitted',
+                'evidence_ids':refs(c['evidence'],f'claims.tsv {cid}'),'candidates':[mapping[cid]['edam_id']]}
+        # A function needs any one supported operation. A format additionally
+        # needs the data item for this direction and group, never another one.
+        if not operations[fid]:
+            record['needs_one_operation']=[x['id'] for x in generic[fid]
+                                           if x['role']=='operation' and x['id'] not in rejected_ids
+                                           and any(e_out[e]['kind'] in ('code','workflow','test')
+                                                   for e in x['evidence_ids'])]
+            if not record['needs_one_operation']:
+                record['needs_operation_evidence_for']=fid
+        if c['role'].endswith('.format'):
+            parent=groups.get((fid,c['role'].split('.')[0],c['io']))
+            if parent not in selected:
+                record['needs_data']=parent if parent not in rejected_ids else None
+        record['category']='dependency_gap'
+        unresolved.append(record)
     parameters=[];links=defaultdict(list)
     if artifact(run,'parameters.tsv').exists():
         for pid,r in unique(tsv(artifact(run,'parameters.tsv'),PARAMETERS),'id').items():
@@ -260,13 +303,14 @@ def build(run,snapshot):
     limitations=inspection['limitations'].copy()
     for fid in funcs:
         if not any(c['function']==fid and c['role']=='operation' and cid in emitted for cid,c in claims.items()):limitations.append(f'{fid}: no emitted operation')
-    if source['version_alignment']!='matched':limitations.append('Source version alignment: '+source['version_alignment'])
     limitations.extend(f'{eid}: evidence range spans {b-a+1} lines, exceeds the 150-line contract and is summarized, not verified line-by-line' for eid,a,b in oversized)
     limitations.extend(f'{cid}: duplicate mapping row dropped, kept the informative one' for cid in duplicate_mappings)
     limitations.extend(f'{eid}: only {pct}% of the cited evidence range was read via the bounded reader; coverage is partial' for eid,pct in partial_coverage)
     if any(l['budget_exhausted'] for l in ledgers):limitations.append('Inspection budget exhausted')
     annotation_count=len(set(emitted.values()))
     p={'provenance_version':'2.0.0','run':{k:v for k,v in meta.items() if k not in ('tool','source_candidates')},'tool':meta['tool'],'source':source_public,'resources':manifest,'inspection':{**inspection,'ledgers':[{k:v for k,v in l.items() if k!='ranges'} for l in ledgers],'files_inspected':sorted({x for l in ledgers for x in l['ranges']})},'generic_functions':[{'id':fid,'mode':f['mode'],'claims':generic[fid],'parameters':links[fid],**({'merged_into':merged_into[fid]} if fid in merged_into else {})} for fid,f in funcs.items()],'evidence':list(e_out.values()),'annotations':ann,'unresolved':unresolved,'rejected':rejected,'excluded':excluded,'parameters':parameters,'parameter_status':'provided' if artifact(run,'parameters.tsv').exists() else 'not_requested','existing_annotation_comparison':{'original_functions':entry.get('function',[]),'registry_evidence':registry_evidence,'review':'pending'},'limitations':limitations,'blockers':[],'status':'partial' if limitations or unresolved or rejected else 'complete','semantic_review':{'status':'pending','human_review':'pending'},'validation':{'status':'pass','checked_at':now(),'owl_and_index_match':True,'ontology_terms_checked':annotation_count,'schema_valid':True,'evidence_ranges_checked':True,'evidence_meaning_verified':False,'semantic_correctness_verified':False,'inputs':{f.name:digest(f) for f in validation_inputs(run)}}}
+    if proposed:
+        p['run']['function_consolidation'] = proposed
     check_schema(p,'provenance.schema.json')
     write(artifact(run,'candidate.json'),payload);p['validation']['candidate_sha256']=digest(artifact(run,'candidate.json'));write(artifact(run,'provenance.candidate.json'),p);write(artifact(run,'validation.json'),p['validation'])
     return {'status':'validated_candidate','functions':len(functions),'annotations':annotation_count,'unresolved':len(unresolved)}

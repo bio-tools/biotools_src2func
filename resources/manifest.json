@@ -1,8 +1,7 @@
 {
-  "created_at": "2026-12-01T10:03:39.775193+00:00",
-  "edam_url": "resources/EDAM.owl",
-  "index_sha256": "b20e714be0fd97c81fce536baa100d9faec28161de9dae048b098f44cd69e9c0",
-  "note": "manifest and index generated in place from pre-existing files",
+  "created_at": "2026-12-28T10:01:17.443807+00:00",
+  "edam_url": "https://raw.githubusercontent.com/edamontology/edamontology/3a6e2ca4f5eba34d189e737808909f3c96270c84/releases/EDAM_unstable.owl",
+  "index_sha256": "3343643b102c9c4e7dd3364f0660862460085f6bb863131004376e64191dd50a",
   "ontology": {
     "version_info": [
       "1.25-20260626T1230Z"

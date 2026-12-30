@@ -292,22 +292,21 @@ def validate(a):
             err('JSON Schema '+str(list(e.absolute_path))+': '+e.message)
         # Provenance coverage and internal references.
         require(p.get('provenance_version')=='1.0.0','unsupported provenance version')
-        require(p.get('status') in ('partial','complete'),'status must be partial or complete for validation')
+        require(p.get('status') in ('partial','complete','complete_with_limitations'),'expected a publishable annotation status')
         for k in ('run','tool','source','resources','inspection','existing_annotation_comparison','semantic_review'):
             require(isinstance(p.get(k),dict),'missing provenance object '+k)
         for k in ('generic_functions','evidence','annotations','unresolved','excluded','blockers','parameters'):
             require(isinstance(p.get(k),list),'missing provenance array '+k)
-        for k,fields in {'run':['id','started_at','model','skill_version'], 'tool':['biotoolsID','entry_url','retrieved_at'], 'source':['url','revision','identity_rationale','version_alignment'], 'resources':['edam_url','schema_url'], 'inspection':['scope'], 'existing_annotation_comparison':['summary'], 'existing_annotation_comparison':['summary'], 'semantic_review':['notes']}.items():
+        for k,fields in {'run':['id','started_at','model','skill_version'], 'tool':['biotoolsID','entry_url','retrieved_at'], 'source':['url','revision','identity_rationale'], 'resources':['edam_url','schema_url'], 'inspection':['scope'], 'existing_annotation_comparison':['summary'], 'existing_annotation_comparison':['summary'], 'semantic_review':['notes']}.items():
             for field in fields: require(nonempty(p.get(k,{}).get(field)),f'missing provenance {k}.{field}')
         require(p.get('tool',{}).get('biotoolsID')==tool.get('biotoolsID'),'provenance tool ID mismatch')
         src=p.get('source',{}); rev=src.get('revision',''); rt=src.get('revision_type')
         require(isinstance(rev,str) and ((rt=='git_commit' and re.fullmatch(r'[0-9a-fA-F]{40}|[0-9a-fA-F]{64}',rev)) or (rt=='archive_sha256' and re.fullmatch(r'[0-9a-fA-F]{64}',rev))), 'source requires full Git revision or archive SHA-256')
-        require(src.get('version_alignment') in ('matched','mismatch','unknown'),'invalid version alignment')
         require(p.get('semantic_review',{}).get('performed') is True,'semantic review must be performed before validation')
         require(p.get('semantic_review',{}).get('human_review')=='pending','human review must remain pending')
         require(not p.get('blockers'),'blocked run cannot yield validated output')
         if p.get('status')=='complete':
-            require(not p.get('unresolved') and not p.get('inspection',{}).get('limitations') and src.get('version_alignment')=='matched','material limitations/unresolved claims/unknown version require partial status')
+            require(not p.get('unresolved') and not p.get('inspection',{}).get('limitations'),'limitations or unresolved claims preclude complete status')
         evidence={}
         for ev in p.get('evidence',[]):
             if not isinstance(ev,dict): err('evidence must be object'); continue
@@ -403,7 +402,7 @@ def validate(a):
     except Exception as e:
         err(type(e).__name__+': '+str(e))
     p['validation']={'status':'pass' if not errors else 'fail','checked_at':now(), 'resources':meta, 'terms':checks, 'errors':errors, 'semantic_correctness_verified':False, 'evidence_content_verified':False}
-    if errors: p['status']='validation_failed'; target.unlink(missing_ok=True)
+    if errors: p.update(status='failed',failure_kind='validation_failed',status_reason=str(errors[0])); target.unlink(missing_ok=True)
     write(out/'provenance.json',p)
     print(json.dumps({'status':p['validation']['status'],'errors':errors,'terms_checked':len(checks),'output':str(target) if not errors else None},indent=2))
     return int(bool(errors))

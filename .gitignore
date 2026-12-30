@@ -3,3 +3,7 @@ results/
 
 # scratch dirs created by the batch driver
 __pycache__/
+.Rproj.user
+
+# Local model weights and derived EDAM vectors
+resources/embeddings/

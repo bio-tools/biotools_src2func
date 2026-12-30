@@ -1,0 +1,45 @@
+tool_name	biotools_id	domain
+CANU	canu	Genetic_Variant
+STAR	star	Genetic_Variant
+Minimap2	minimap2	Genetic_Variant
+BWA	bwa	Genetic_Variant
+DESeq2	deseq2	Genetic_Variant
+Bedtools_annotate		Genetic_Variant
+Sniffles	sniffles	Genetic_Variant
+clusterProfiler	clusterprofiler	Genetic_Variant
+SAMtools	samtools	Genetic_Variant
+Htseq-count		Genetic_Variant
+Anvio	anvio	Metagenomic
+GTDB-Tk	GTDB-Tk	Metagenomic
+mOTUs database	motus-db	Metagenomic
+MEGAHIT	megahit	Metagenomic
+MetaBAT 2	MetaBAT_2	Metagenomic
+kraken2	kraken2	Metagenomic
+CheckM2	checkm2	Metagenomic
+CONCOCT	concoct	Metagenomic
+eC-CLEM	ec-clem	Microscopy
+Cellpose	cellpose	Microscopy
+DeconvolutionLab2		Microscopy
+Big-FISH		Microscopy
+SPM	SPM	Neuroimaging
+fMRIPrep	fmriprep	Neuroimaging
+FreeSurfer	freesurfer_suite	Neuroimaging
+FSL-MRS	fsl-mrs	Neuroimaging
+AFNI		Neuroimaging
+MAFFT	MAFFT	Phylogeny
+FastME	fastme	Phylogeny
+PhyML	phyml	Phylogeny
+SCANPY	scanpy	Single_Cell
+Monocle 3	monocle3	Single_Cell
+Seurat	seurat	Single_Cell
+Cytoscape	cytoscape	Systems_biology
+RWRF	rwrf	Systems_biology
+COBRApy	cobrapy	Systems_biology
+EggNOG-mapper v2	eggnog-mapper-v2	Systems_biology
+GSEA	gsea	Systems_biology
+Fluxer	fluxer	Systems_biology
+CarveMe	carveme	Systems_biology
+STRINGdb	stringdb	Systems_biology
+SNF	snf-nn	Systems_biology
+MOFA	mofa	Systems_biology
+MULTIXRANK		Systems_biology

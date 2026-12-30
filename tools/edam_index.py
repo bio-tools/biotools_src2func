@@ -17,7 +17,7 @@ def freeze(owl, schema, out, owl_url, schema_url):
     need(s.get('type') in ('array', 'object'), 'unsupported schema root')
     shutil.copyfile(owl, out/'EDAM.owl')
     shutil.copyfile(schema, out/'biotoolsj.json')
-    index = {'terms': {u.rsplit('/',1)[1]: t for u,t in terms.items()}, 'ontology': metadata, 'owl_sha256': digest(out/'EDAM.owl')}
+    index = {'index_version': 2, 'terms': {u.rsplit('/',1)[1]: t for u,t in terms.items()}, 'ontology': metadata, 'owl_sha256': digest(out/'EDAM.owl')}
     write(out/'edam-index.json', index)
     write(out/'manifest.json', {'created_at': now(), 'edam_url': owl_url, 'schema_url': schema_url, 'ontology': metadata,
                                'owl_sha256': digest(out/'EDAM.owl'), 'schema_sha256': digest(out/'biotoolsj.json'),
@@ -32,7 +32,8 @@ def verify(snapshot, raw=False):
     idx = read(s/'edam-index.json')
     need(idx['owl_sha256']==m['owl_sha256'], 'index/OWL mismatch')
     if raw:
-        terms, meta = load_ontology(s/'EDAM.owl')
+        terms, meta = load_ontology(s/'EDAM.owl', enriched=idx.get('index_version',1)>=2)
+        need(meta==idx['ontology']==m['ontology'], 'ontology version mismatch')
         need({u.rsplit('/',1)[1]:t for u,t in terms.items()}==idx['terms'], 'index does not match original OWL')
     return idx, m
 
@@ -52,7 +53,7 @@ def ensure(snapshot, owl_url=None, schema_url=None):
     schema = read(s/'biotoolsj.json')
     jsonschema.validators.validator_for(schema).check_schema(schema)
     need(schema.get('type') in ('array', 'object'), 'unsupported schema root')
-    index = {'terms': {u.rsplit('/',1)[1]: t for u,t in terms.items()}, 'ontology': metadata, 'owl_sha256': digest(s/'EDAM.owl')}
+    index = {'index_version': 2, 'terms': {u.rsplit('/',1)[1]: t for u,t in terms.items()}, 'ontology': metadata, 'owl_sha256': digest(s/'EDAM.owl')}
     write(s/'edam-index.json', index)
     write(s/'manifest.json', {'created_at': now(), 'edam_url': owl_url or str(s/'EDAM.owl'), 'schema_url': schema_url or str(s/'biotoolsj.json'),
                               'ontology': metadata, 'owl_sha256': digest(s/'EDAM.owl'), 'schema_sha256': digest(s/'biotoolsj.json'),

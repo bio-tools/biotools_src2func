@@ -13,7 +13,51 @@ def vals(g, node, predicates):
     return sorted({str(v) for p in predicates for v in g.objects(node, URIRef(p))})
 
 
-def load_ontology(path):
+def enrich(g, terms):
+    """Keep asserted OWL restrictions separate from reverse navigation links."""
+    fields = {
+        'extensions': BASE+'file_extension', 'media_types': BASE+'media_type',
+        'related_terms': BASE+'related_term', 'examples': BASE+'example',
+        'documentation': BASE+'documentation', 'comments': RDFS.comment,
+        'replaced_by': OBO+'replacedBy', 'consider': OBO+'consider',
+    }
+    for uri, term in terms.items():
+        node = URIRef(uri)
+        for key, prop in fields.items():
+            values = vals(g, node, [prop])
+            if values:
+                term[key] = values
+        if any(x.lower() in ('true','1') for x in vals(g,node,[BASE+'notRecommendedForAnnotation'])):
+            term['not_recommended'] = True
+        for parent in term['parents']:
+            if parent in terms:
+                terms[parent].setdefault('children', []).append(uri)
+        for restriction in g.objects(node, RDFS.subClassOf):
+            prop = g.value(restriction, OWL.onProperty)
+            target = str(g.value(restriction, OWL.someValuesFrom))
+            if not isinstance(prop, URIRef) or target not in terms:
+                continue
+            key = str(prop).removeprefix(BASE)
+            term.setdefault('relations', {}).setdefault(key, []).append(target)
+            terms[target].setdefault('incoming', {}).setdefault(key, []).append(uri)
+    for term in terms.values():
+        if 'children' in term:
+            term['children'].sort()
+        for direction in ('relations','incoming'):
+            for key, links in term.get(direction, {}).items():
+                term[direction][key] = sorted(set(links))
+        ancestors = set()
+        pending = list(term['parents'])
+        while pending:
+            parent = pending.pop()
+            if parent in terms and parent not in ancestors and parent != term['uri']:
+                ancestors.add(parent)
+                pending.extend(terms[parent]['parents'])
+        if ancestors:
+            term['ancestors'] = sorted(ancestors)
+
+
+def load_ontology(path, *, enriched=True):
     g = Graph().parse(str(path), format='xml')
     result = {}
     for node in set(g.subjects(RDF.type, OWL.Class)):
@@ -32,6 +76,8 @@ def load_ontology(path):
                        'organizational': uri in ROOTS, 'synonyms': synonyms, 'definitions': definitions, 'parents': parents}
     if not result or not all(any(t['branch']==b for t in result.values()) for b in ('operation','data','format')):
         raise ValueError('OWL does not contain all required EDAM branches')
+    if enriched:
+        enrich(g, result)
     versions = sorted({str(x) for n in g.subjects(RDF.type, OWL.Ontology) for x in g.objects(n, OWL.versionIRI)})
     infos = sorted({str(x) for n in g.subjects(RDF.type, OWL.Ontology) for x in g.objects(n, OWL.versionInfo)})
     return result, {'version_iris': versions, 'version_info': infos}

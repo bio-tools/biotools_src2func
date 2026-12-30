@@ -33,11 +33,17 @@ def apply_plan(run, plan, supported):
         functions[fid] = function
 
     applied = {}
+    original_ids = set(claims)
     evidence_ids = {}
     next_claim = next_evidence = 1
     for edit in plan['edits']:
         need(isinstance(edit, dict), 'registry edit must be an object')
         fields = {'uri', 'rationale'}
+        # A model may supply a proposed ID along with a complete new claim.
+        # Allocate the real ID locally. An unknown ID alone is still invalid.
+        if (isinstance(edit.get('claim'),str) and edit['claim'] not in original_ids
+                and {'function','role','io','description'} <= edit.keys()):
+            edit = {k:v for k,v in edit.items() if k!='claim'}
         expected = fields | ({'claim'} if 'claim' in edit else {'function', 'role', 'io', 'description'})
         need(expected<=set(edit) and all(isinstance(edit[key], str) for key in expected),
              'invalid registry edit fields')

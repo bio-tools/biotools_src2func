@@ -11,6 +11,9 @@ from common import ROOT, now, read, write, need
 from run_files import artifact, init_layout
 from source_index import git,index
 
+GITLAB_HOSTS = {'gitlab.com', 'gite.lirmm.fr'}
+REPOSITORY_HOSTS = {'github.com', 'bitbucket.org'} | GITLAB_HOSTS
+
 
 def fetch_entry(tool):
     url='https://bio.tools/api/tool/'+quote(tool,safe='')+'/?format=json'
@@ -34,8 +37,8 @@ def candidates(entry):
     result=[]
     for link in links:
         p=urlparse(link);parts=p.path.strip('/').split('/')
-        if p.scheme not in ('http','https') or p.hostname not in ('github.com','gitlab.com','bitbucket.org') or len(parts)<2:continue
-        if p.hostname=='gitlab.com':
+        if p.scheme not in ('http','https') or p.hostname not in REPOSITORY_HOSTS or len(parts)<2:continue
+        if p.hostname in GITLAB_HOSTS:
             path=p.path.split('/-/')[0].strip('/')
         else: path='/'.join(parts[:2])
         url='https://'+p.hostname+'/'+path.removesuffix('.git')
@@ -61,12 +64,12 @@ def new_run(tool,entry_path=None,root=ROOT):
     return run
 
 
-def pin(run, repo, revision, rationale, alignment, scope='', local=None):
+def pin(run, repo, revision, rationale, alignment=None, scope='', local=None):
+    """Pin upstream source. The alignment argument is retained for older callers."""
     run=Path(run).resolve();meta=read(artifact(run,'run.json'));need(not artifact(run,'source.json').exists(),'source already pinned; use a new run')
     url=urlparse(repo)
-    need(url.scheme=='https' and url.hostname in ('github.com','gitlab.com','bitbucket.org') and not url.username and not url.password and not url.port and not url.query and not url.fragment and re.fullmatch(r'/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)+/?',url.path) and all(x not in ('.','..') for x in url.path.strip('/').split('/')), 'use a public HTTPS repository URL')
+    need(url.scheme=='https' and url.hostname in REPOSITORY_HOSTS and not url.username and not url.password and not url.port and not url.query and not url.fragment and re.fullmatch(r'/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)+/?',url.path) and all(x not in ('.','..') for x in url.path.strip('/').split('/')), 'use a public HTTPS repository URL')
     need(bool(rationale.strip()),'identity rationale required')
-    need(alignment in ('matched','mismatch','unknown'),'invalid version alignment')
     need(not scope.startswith('/') and '..' not in Path(scope).parts,'invalid scope')
     if local: directory=Path(local).resolve()
     else:
@@ -81,14 +84,14 @@ def pin(run, repo, revision, rationale, alignment, scope='', local=None):
         git(directory,'fetch','--no-tags','origin',revision);commit=git(directory,'rev-parse','--verify','FETCH_HEAD^{commit}').decode().strip()
     files=index(directory,commit,scope);need(bool(files),'no indexed files in selected scope')
     write(artifact(run,'source-index.json'),files)
-    write(artifact(run,'source.json'),{'url':repo.rstrip('/').removesuffix('.git'),'revision':commit,'requested_revision':revision,'revision_type':'git_commit','version_alignment':alignment,'identity_rationale':rationale,'scope':scope or '.', 'repo_path':str(directory),'candidates':meta['source_candidates'],'local_snapshot':bool(local)})
+    write(artifact(run,'source.json'),{'url':repo.rstrip('/').removesuffix('.git'),'revision':commit,'requested_revision':revision,'revision_type':'git_commit','identity_rationale':rationale,'scope':scope or '.', 'repo_path':str(directory),'candidates':meta['source_candidates'],'local_snapshot':bool(local)})
     return len(files)
 
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);s=p.add_subparsers(dest='cmd',required=True)
     a=s.add_parser('entry');a.add_argument('id');a.add_argument('--entry')
-    a=s.add_parser('pin');a.add_argument('--run',required=True);a.add_argument('--repo',required=True);a.add_argument('--revision',required=True);a.add_argument('--identity-rationale',required=True);a.add_argument('--alignment',choices=['matched','mismatch','unknown'],required=True);a.add_argument('--scope',default='');a.add_argument('--local')
+    a=s.add_parser('pin');a.add_argument('--run',required=True);a.add_argument('--repo',required=True);a.add_argument('--revision',required=True);a.add_argument('--identity-rationale',required=True);a.add_argument('--alignment',choices=['matched','mismatch','unknown'],help=argparse.SUPPRESS);a.add_argument('--scope',default='');a.add_argument('--local')
     a=p.parse_args()
     if a.cmd=='entry':
         r=new_run(a.id,a.entry);print(json.dumps({'run':str(r),'candidates':read(r/'run.json')['source_candidates']},indent=2))

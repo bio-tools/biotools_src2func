@@ -8,12 +8,16 @@
     "status": {
       "enum": [
         "complete",
+        "complete_with_limitations",
+        "failed",
         "partial",
         "blocked",
         "validation_failed",
         "review_failed"
       ]
     },
+    "failure_kind": {"enum": ["blocked", "validation_failed", "review_failed"]},
+    "status_reason": {"type": "string"},
     "run": {
       "type": "object"
     },
@@ -157,7 +161,10 @@
     "unresolved": {
       "type": "array",
       "items": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "category": {"enum": ["ontology_gap", "mapping_gap", "dependency_gap", "out_of_scope"]}
+        }
       }
     },
     "rejected": {

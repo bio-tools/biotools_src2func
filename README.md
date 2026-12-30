@@ -17,6 +17,10 @@ Set `BATCH_BASE_URL` to an OpenAI-compatible API base URL (typically ending in `
 
 **2. Choose a frozen EDAM and biotoolsSchema snapshot.** Use the directory containing `manifest.json`, `EDAM.owl`, `biotoolsj.json`, and `edam-index.json` as `--snapshot`. If you already have those files in `resources/`, use `--snapshot resources`. On a fresh checkout, obtain the official OWL and schema versions you want to use, then freeze them into a new directory. [Snapshot setup](references/runbook.md#freeze-resources-once-per-batch)
 
+The [EDAM relationship lookup](references/runbook.md#inspect-edam-relationships) shows input, output and format links, hierarchy and extensions for individual terms.
+
+For optional hybrid search, [build a local EDAM embedding index](references/runbook.md#hybrid-edam-search) once. A snapshot without a built index uses lexical retrieval.
+
 **3. Run a tool and open the comparison.**
 
 ```bash
@@ -24,7 +28,7 @@ SNAP=resources/batch-01  # Change to resources if that directory holds your snap
 python scripts/run_batch.py omicsq --snapshot "$SNAP"
 ```
 
-Use the exact run directory printed by the command. The directory uses the registry's canonical ID casing, so `omicsq` can produce `results/OmicsQ/run-NNN`. After review, open `comparison.html` inside that directory to see the original and curated functions, linked source evidence, and the findings for terms present only in the registry.
+Use the exact run directory printed by the command. The directory uses the registry's canonical ID casing, so `omicsq` can produce `results/OmicsQ/run-NNN`. Open `comparison.html` to compare all original and curated functions side by side. Each function lists its operations, inputs and outputs, with formats grouped under their data items. Colors indicate whether an ID occurs anywhere on both sides. Expand **Term comparison and evidence** for source links and registry checks.
 
 ## Run options
 
@@ -34,12 +38,15 @@ Use the exact run directory printed by the command. The directory uses the regis
 | Run a tool again | Add `--force`. The batch driver otherwise skips a tool with an existing local result. |
 | Use a verified repository and revision | Add `--pin 'REPO_URL::REVISION[::SCOPE]'`. For mixed repositories, prepare and pin each run, then use `tools/campaign.py`. |
 | Prepare the registry entry for manual source selection | Add `--skip-pin`. Continue with `tools/prepare.py pin` and `tools/run.py`. |
+| Find formats for existing registry data items | Use [formats-only extraction](references/runbook.md#formats-only-extraction) on a fresh pinned run. |
 | Include secondary modes | Use `--profile extended`. The default `core` profile focuses on primary functionality. |
 | Collect scientific parameters | Use `--profile parameters` for a separate parameter pass alongside core extraction. |
+| Choose a separate mapping model | Set `--mapping-model MODEL_ID` or `BATCH_MAPPING_MODEL`. Otherwise the extraction model handles mapping. |
+| Select retrieval | Use `--embeddings DIR` to choose an index or `--embeddings off` for lexical search. |
 | Choose a separate review model | Set `--review-model MODEL_ID`. Otherwise the extraction model reviews in a fresh context. |
 | Change the uncached input budget | Add `--input-budget 500000`, or supply another token count. The default is 350,000. |
 
-The batch driver automatically pins `HEAD` when the entry lists a single supported public repository. That records an exact commit with registry version alignment marked unknown. With zero or multiple candidates it leaves the run prepared for manual pinning. For reproducible comparisons, reuse the same snapshot and pin the same verified commit. [Source preparation](references/runbook.md#prepare-a-run)
+The batch driver automatically pins `HEAD` when the entry lists a single supported public repository. The resolved upstream commit is the reference for the annotation. With zero or multiple candidates it leaves the run prepared for manual pinning. For reproducible comparisons, reuse the same snapshot and pin the same verified commit. [Source preparation](references/runbook.md#prepare-a-run)
 
 ## Find the outputs
 
@@ -53,21 +60,30 @@ The batch driver automatically pins `HEAD` when the entry lists a single support
 
 For parameters, open the **Parameters** section of the comparison or the `parameters` array in `provenance.json`. The records include the declared default where available and link to generic function IDs and source evidence. A run with parameter extraction disabled shows `parameter_status: "not_requested"`. Existing flat runs use the same filenames at their original locations.
 
+## Finding implementations
+
+The [Tree-sitter source index](references/runbook.md#structural-source-navigation) supports Python, R, Java, C and C++. It finds definitions and likely call sites in the pinned source. A bounded function read records exact lines for evidence. The three format searches share one scan per cached file.
+
 ## What the skill does
 
-1. **Extracts claims** from bounded excerpts of the pinned source. It groups operations that share a user-facing workflow and keeps separately useful modes or exports distinct. Extraction starts without the existing EDAM annotations.
-2. **Maps the claims** against frozen EDAM in a fresh context. Claims without a defensible term remain visible in provenance.
-3. **Builds and validates** the candidate against the original OWL and biotoolsSchema.
-4. **Reviews the candidate** and checks registry-only terms against pinned source. The report distinguishes supported terms, terms with no evidence in the inspected source, and terms the reviewer could not check.
-5. **Refines automatically** when verified registry-only findings justify a more precise or missing annotation. The runner adopts the rebuilt candidate only after fresh validation and independent review.
+1. **Extracts workflows** from pinned source without seeing existing EDAM annotations. The extractor traces inputs, actions, results and formats together. It checks for missing implementation evidence or data items once within the extraction budget.
+2. **Maps and validates** claims against frozen EDAM in a fresh context. The builder merges equivalent inputs and outputs, validates the candidate against the OWL and biotoolsSchema and records unresolved claims.
+3. **Reviews independently** and checks registry-only terms against source. The reviewer may request one revision covering up to eight claims, including targeted extraction if needed. Verified registry findings can use the same revision allowance. A changed candidate requires validation and fresh review.
 
 For Codex or a shell agent, start at [SKILL.md](SKILL.md). The [runbook](references/runbook.md) covers manual stages, prepared runs, and evidence handling.
 
 ## Diagnose a run or adjust a limit
 
-- **Partial** means the annotation passed the local gate with limitations, such as unresolved mappings, incomplete coverage, or unknown alignment with the registry version.
-- **Blocked** means a stage could not finish. Check `audit/failure.json` and `provenance.json` for the cause. The batch summary at `results/batch-summary.jsonl` records outcomes of batch attempts.
-- **Review failed** means independent review found a material problem. Inspect `audit/review.json` and revise the drafts in a fresh run before rebuilding and reviewing.
+The final status in `provenance.json` describes coverage within the requested scope. The first three outcomes produce a local `biotools.json`.
+
+- **complete** — core workflows and essential I/O are covered without recorded gaps.
+- **complete_with_limitations** — the core is covered, with minor gaps such as an optional export format.
+- **partial** — a primary workflow or essential input or output is missing or uncertain.
+- **failed** — no annotation passed the workflow. Check `failure_kind`, `status_reason` and the audit files.
+
+See [status rules and historical codes](references/runbook.md#run-status). Coverage and benchmark F1 are assessed separately.
+
+The report groups unresolved claims by `category` in `provenance.json`. A `mapping_gap` indicates an uncertain match. An `ontology_gap` is a suspected gap in the frozen release that needs confirmation. A `dependency_gap` means the claim already has a mapping but lacks its required operation or data item. An `out_of_scope` claim falls outside the requested profile. These categories explain omissions and do not change the score.
 
 If a run has a validated candidate and review was interrupted before saving a review, resume from that candidate:
 

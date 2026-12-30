@@ -2,9 +2,10 @@
 from pathlib import Path
 
 
-DRAFTS = {'candidate.json', 'provenance.candidate.json', 'candidates.json', 'extraction.json'}
-AUDIT = {'entry.json', 'run.json', 'source.json', 'source-index.json', 'repo.git',
-         'review.json', 'validation.json', 'failure.json', 'usage.jsonl', 'registry-refinement'}
+DRAFTS = {'candidate.json', 'provenance.candidate.json', 'candidates.json', 'extraction.json',
+          'consolidation.json'}
+AUDIT = {'entry.json', 'run.json', 'source.json', 'source-index.json', 'code-index.json', 'repo.git',
+         'review.json', 'validation.json', 'failure.json', 'usage.jsonl', 'review-correction', 'registry-refinement'}
 FIXED_INPUTS = ('entry.json', 'run.json', 'source.json', 'source-index.json', 'extraction.json')
 
 
@@ -26,4 +27,7 @@ def artifact(run, name):
 def validation_inputs(run):
     drafts = artifact(run, 'claims.tsv').parent
     tables = [path for path in drafts.glob('*.tsv') if path.is_file()]
+    consolidation = artifact(run, 'consolidation.json')
+    if consolidation.is_file():
+        tables.append(consolidation)
     return sorted(tables + [artifact(run,name) for name in FIXED_INPUTS], key=lambda path:path.name)

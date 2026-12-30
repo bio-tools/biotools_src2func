@@ -24,6 +24,25 @@ python tools/edam_index.py --owl resources/downloads/EDAM.owl \
 
 The manifest contains the ontology version metadata and byte hashes. Never overwrite snapshots. Supply local official files if network retrieval is blocked. Schema compatibility with the production registry must be checked by the curator.
 
+## Inspect EDAM relationships
+
+Use the frozen snapshot with the following commands. Inspect definitions and relationships before choosing a specific term. Ancestors are useful for benchmark comparisons. Include a parent in a published annotation only when independently warranted.
+
+```bash
+SNAP=resources/batch-01
+python tools/edam_search.py --snapshot "$SNAP" term operation_0313
+python tools/edam_search.py --snapshot "$SNAP" children operation_3432
+```
+
+## Hybrid EDAM search
+
+Install optional dependencies and build a local index for this snapshot. Pass the resulting directory to the runner with `--embeddings "$SNAP/embeddings/edam-lsa"`. Select `--embeddings off` for lexical retrieval. Rebuild the index when the frozen EDAM terms change.
+
+```bash
+python -m pip install -r requirements-embeddings.txt
+python tools/edam_embeddings.py --snapshot "$SNAP" --backend lsa --out "$SNAP/embeddings/edam-lsa"
+```
+
 ## Prepare a run
 
 ```bash
@@ -33,11 +52,11 @@ python tools/prepare.py entry TOOL_ID
 RUN=results/TOOL_ID/run-001
 SNAP=resources/batch-01
 python tools/prepare.py pin --run "$RUN" --repo https://github.com/OWNER/REPO \
-  --revision RELEASE_TAG_OR_COMMIT --alignment matched \
-  --identity-rationale 'Verified official source and registered release'
+  --revision RELEASE_TAG_OR_COMMIT \
+  --identity-rationale 'Verified upstream source for this tool'
 ```
 
-Inspect candidate URLs and version evidence before pinning; registry links are candidates only. Resolve wrappers/forks, version, monorepo scope (`--scope path`) and upstream identity. If the registered version cannot be matched use `--alignment unknown` or `mismatch`; do not assert matched without evidence. `--local /path/to/trusted/git/repo` permits an offline Git snapshot with the same commit, after verifying identity yourself. The default clone is bare, no code executed, no submodules; only public GitHub/GitLab/Bitbucket HTTPS repos currently supported. Other repositories or archives require an adapter or manual conversion to a verified Git snapshot; do not invent a commit or remote link.
+Verify the repository identity, wrappers, forks and monorepo scope (`--scope path`). Use the pinned commit as the reference. Do not align versions with bio.tools. `--local /path/to/trusted/git/repo` permits an offline Git snapshot with the same commit, after verifying identity yourself. The default clone is bare, no code executed, no submodules; only public GitHub/GitLab/Bitbucket HTTPS repos currently supported. Other repositories or archives require an adapter or manual conversion to a verified Git snapshot; do not invent a commit or remote link.
 
 When the entry declares no repository candidate (auto-pin reports zero candidates), resolve the source in this order before declaring a block:
 
@@ -64,6 +83,16 @@ python tools/run.py --run "$RUN" --snapshot "$SNAP" --model MODEL_ID \
 
 Use your provider's model IDs. The extraction model also reviews in a fresh context when `--review-model` is omitted. `--profile parameters` adds a separate extraction pass, and `extended` includes secondary modes. The runner uses OpenAI-compatible chat completions and function calls.
 
+The mapping model defaults to the extraction model. Use `--mapping-model` for a separate mapper. The model receives compact candidates and contextual evidence from related claims. For a data claim use the scientific object first, then a dash and its qualifiers. Retrieval can use both the short object and full description.
+
+## Formats-only extraction
+
+Use a fresh pinned run with existing registry input or output data. Follow [formats.md](formats.md). This mode produces unreviewed suggestions in `formats.json` and stops before full curation.
+
+```bash
+python tools/run.py --run "$RUN" --snapshot "$SNAP" --model MODEL_ID --formats-only
+```
+
 ## Find the outputs
 
 | Location in a new run | Contents |
@@ -75,6 +104,21 @@ Use your provider's model IDs. The extraction model also reviews in a fresh cont
 | `audit/` | Entry and pinned source metadata, inspection logs, validation, review, token usage and any refinement history |
 
 Use `--profile parameters` in a fresh run to collect scientifically relevant parameters alongside the function annotations. Read the `parameters` array in `provenance.json` or the Parameters section in the comparison. Each record links to source evidence and generic function IDs. The intermediate table is `drafts/parameters.tsv`. Runs made with the `core` or `extended` profile report `parameter_status: "not_requested"`. Existing flat run directories remain readable and keep their original paths.
+
+## Run status
+
+Check `status` in the final `provenance.json` and look for the local `biotools.json`. A draft’s provisional status does not establish that it passed review.
+
+| Status | Meaning | Local result |
+|---|---|---|
+| `complete` | All primary workflows and essential I/O covered without recorded gaps. | Published |
+| `complete_with_limitations` | Core covered with minor gaps, optional formats missing or other residual limitations. | Published |
+| `partial` | Significant workflow or essential input/output coverage missing or uncertain. | Published |
+| `failed` | The workflow could not publish an accepted annotation. | Unpublished |
+
+The reviewer checks `core_covered` against the proposed functions. A major coverage finding or partial decision overrides a positive assessment. When an older review lacks that field, a missing operation or an entirely missing claimed input or output side on an unmerged function conservatively leads to partial. Status is independent of benchmark F1. The HTML report and `status_reason` explain the decision.
+
+Publication means writing local files. Failures retain `failure_kind` as `blocked` for processing errors, `review_failed` for semantic rejection or `validation_failed` for standalone validation errors. Older provenance can use these codes as its status. A failed optional revision can still leave a published initial candidate. Check the final provenance separately from batch and revision logs.
 
 ## Recover a run
 
@@ -93,6 +137,8 @@ python tools/source_inspect.py --run "$RUN" symbols --category interface
 python tools/source_inspect.py --run "$RUN" read src/cli.py 20 80
 python tools/source_inspect.py --run "$RUN" search 'argparse' --limit 15
 ```
+
+For full and formats-only extraction, follow [the opening search instructions](opening-searches.md). Call `readers`, `writers` and `formats` together with four hits each. For full extraction, also request an overview and inspect primary scientific workflows before following I/O leads. Full extraction allows up to 36 model calls before output retries. After tool use on turns 6 and 18 the runner reminds the model to inspect uncovered scientific workflows. Formats-only extraction retains 24 calls. Skip this opening step for targeted corrections. Only `read` and `read_function` record evidence ranges. Add reusable rules to `tools/io_search.py` and test both directions in `tests/test_io_search.py`.
 
 Write `functions.tsv`, `claims.tsv`, `evidence.tsv`, optional `excluded.tsv` and `extraction.json` under `drafts/`. A fresh mapping session receives only claims/functions and compact candidates.
 
@@ -116,7 +162,10 @@ The builder combines operations when the curated inputs and outputs match, inclu
 
 The independent reviewer checks EDAM terms found only in the registry entry. The final provenance records the result, rationale and links to the reviewed source. The comparison HTML reflects the reviewed result after any automatic refinement. Run `python scripts/compare.py "$RUN"` to regenerate the report for an existing run.
 
-Successful review creates biotools.json and provenance.json. Candidate is not final until review gate passes. A rejected review writes review_failed provenance without biotools.json. Only merge the function field from the minimal tool object into a registry entry manually. Original entry remains unchanged.
+Successful review creates `biotools.json` and `provenance.json`. Mark omissions as `kind: coverage` and reserve `partial` for significant or uncertain core gaps. The gate records these gaps as limitations even for major omissions. Use `registry_issue` with pointer `registry_only` for problems confined to the original entry. Keep the affected IDs and reasoning in the finding and the evidence in the per-URI checks. The gate records these findings under `existing_annotation_comparison.registry_findings` and displays them in the HTML report. With validated registry checks, the same pointer also scopes legacy `invalid_annotation` and `other` findings to the registry. An explicit rejection, any candidate `invalid_annotation` or a major candidate finding outside coverage blocks publication. Only merge the function field from the minimal tool object into a registry entry manually.
+
+The first reviewer can request a correction using `remap_claims` and an optional `extraction_request`. The latter opens a separate source reader limited to 24,000 bytes and six model calls plus normal output retries. The runner maps the requested and newly evidenced claims together in one block of up to eight. All calls count toward the same input budget. See `audit/review-correction/status.json` for the outcome. Corrections and registry additions share one revision and final review.
+
 
 ## Refine functions using registry-only findings
 
@@ -136,4 +185,24 @@ The source reader starts with 140,000 UTF-8 bytes for extraction, 40,000 for rev
 
 Prepare and pin each run, then pass the run directories to `tools/campaign.py` directly; see README.md. Campaigns share a frozen snapshot and process serially, record per-tool status and isolate failures. Do not run concurrent workers against the same run or cache.
 
-For an end-to-end batch from a list of bio.tools IDs (registry fetch, run preparation, pinning, staged run), use `scripts/run_batch.py` with a one-ID-per-line file. It pins the sole registry-declared repository candidate automatically (alignment `unknown`); pass `--pin REPO_URL::REVISION[::SCOPE]` for a verified source or `--skip-pin` to prepare only, then continue with the staged runner. Tools with an existing published run are skipped unless `--force` is given, so re-invoking the same ID list resumes the batch.
+For an end-to-end batch from a list of bio.tools IDs (registry fetch, run preparation, pinning, staged run), use `scripts/run_batch.py` with a one-ID-per-line file. It pins the sole registry-declared repository candidate automatically; pass `--pin REPO_URL::REVISION[::SCOPE]` for a verified source or `--skip-pin` to prepare only, then continue with the staged runner. Tools with an existing published run are skipped unless `--force` is given, so re-invoking the same ID list resumes the batch.
+
+## Structural source navigation
+
+Install the dependencies from `requirements.txt`. The bundled language pack supplies the grammars locally. The first structural query or `symbols` call builds `audit/code-index.json` for the pinned revision and file inventory. Extraction, correction and review can reuse it without sharing evidence ledgers. Pure text and file format searches do not require a structural build.
+
+For example, on a prepared MAFFT run use the following commands.
+
+```bash
+python tools/source_inspect.py --run "$RUN" entrypoints --limit 4
+python tools/source_inspect.py --run "$RUN" definitions --query Falign
+python tools/source_inspect.py --run "$RUN" callers --query Falign
+python tools/source_inspect.py --run "$RUN" callees --query Falign --path core/Falign.c
+python tools/source_inspect.py --run "$RUN" read_function --query Falign --path core/Falign.c
+```
+
+The model uses the same actions through `source`. Use a fragment for definitions and an exact terminal name for calls or function reads. The path filter applies to the file containing the hit. If several functions match, choose a path or use `read` around a specific line. Function reads return up to 60 lines. Pass `next_offset` as `offset` for the next page. Only returned source ranges count toward evidence.
+
+Entry points are ranked suggestions. Calls show the first occurrence of each callee name per enclosing definition. Overloads, aliases, dynamic dispatch and incomplete syntax can produce ambiguous or missing matches. The index covers up to 1,500 eligible files and 12 MB, preferring interfaces and leaving tests until last. Check `partial_index`, `files_indexed`, `eligible` and `unavailable`. For an omitted file, give its exact indexed path or use `locate`, `search` and `read`. Unsupported languages retain text navigation.
+
+A stage caches up to 12 MB of original source by file size. The readers, writers and formats actions share handler matches for up to 128 files. These caches preserve the source response and token budgets.

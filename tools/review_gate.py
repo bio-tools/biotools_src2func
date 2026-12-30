@@ -5,6 +5,7 @@ from common import read,write,digest,now,need
 from run_files import artifact
 from build import check_schema,evidence_url
 from compare_report import write_run_report
+from annotation_status import accepted_status
 
 
 def registry_only(comparison):
@@ -75,7 +76,27 @@ def publish(run,review=None,*,render_report=True):
     for eid,e in evidence.items():
         if range_covered(ledger['ranges'],e['path'],e['line_start'],e['line_end']):covered.append(eid)
     op_evidence={eid for a in p['annotations'] if '/operation/' in a['pointer'] for eid in a['evidence_ids'] if evidence[eid]['kind'] in ('code','workflow','test')}
-    accepted=review['decision']!='reject' and not any(f['severity']=='major' for f in review['findings'])
+    # Older reviewers sometimes classified a registry-only error as invalid_annotation.
+    # Require explicit scope and actual checked registry differences, never infer from prose.
+    registry_findings=[]
+    candidate_findings=[]
+    for finding in review['findings']:
+        registry_scope = bool(checks) and finding['pointer'] == 'registry_only'
+        kind = finding.get('kind')
+        if kind == 'registry_issue':
+            need(registry_scope, 'registry_issue requires registry_only pointer and registry checks')
+        if registry_scope and kind in ('registry_issue', 'invalid_annotation', 'other'):
+            registry_findings.append(finding)
+        else:
+            candidate_findings.append(finding)
+    comparison['registry_findings']=registry_findings
+    coverage=[f['comment'] for f in candidate_findings if f.get('kind')=='coverage']
+    blocking=any(
+        f.get('kind')=='invalid_annotation' or
+        (f['severity']=='major' and f.get('kind')!='coverage')
+        for f in candidate_findings
+    )
+    accepted=review['decision']!='reject' and not blocking
     if accepted:
         need(bool(op_evidence.intersection(covered)), 'review must inspect at least one full cited operation evidence range using the review reader')
     if pending_review:
@@ -90,16 +111,20 @@ def publish(run,review=None,*,render_report=True):
             ])
     if any(check['status']=='not_checked' for check in checks):
         p['limitations'].append('Some registry-only terms could not be checked against the pinned source')
-        p['status']='partial'
     p['semantic_review']=review;p['semantic_review']['human_review']='pending';p['semantic_review']['evidence_ranges_reviewed']=sorted(covered);p['semantic_review']['review_inspection']={k:v for k,v in ledger.items() if k!='ranges'};p['existing_annotation_comparison']['review']=review['comparison']
     if ledger['budget_exhausted']:
-        p['limitations'].append('Review inspection budget exhausted');p['status']='partial' 
+        p['limitations'].append('Review inspection budget exhausted')
     if not accepted:
         artifact(run,'biotools.json').unlink(missing_ok=True)
-        p['status']='review_failed'
+        p['status']='failed'
+        p['failure_kind']='review_failed'
+        p['status_reason']=next((f['comment'] for f in candidate_findings
+                                 if f.get('kind')=='invalid_annotation' or
+                                 (f['severity']=='major' and f.get('kind')!='coverage')),
+                                'The reviewer rejected the candidate.')
     else:
-        if review['decision']=='partial' or review['limitations']:
-            p['status']='partial';p['limitations'].extend(review['limitations'])
+        p['limitations']=list(dict.fromkeys([*p['limitations'],*review['limitations'],*coverage]))
+        p['status'],p['status_reason']=accepted_status(p,review)
         write(artifact(run,'biotools.json'),read(artifact(run,'candidate.json')))
         p['validation']['output_sha256']=digest(artifact(run,'biotools.json'))
     write(artifact(run,'provenance.json'),p)
@@ -110,7 +135,7 @@ def publish(run,review=None,*,render_report=True):
 
 def blocked(run,reason):
     run=Path(run);meta=read(artifact(run,'run.json'));artifact(run,'biotools.json').unlink(missing_ok=True)
-    write(artifact(run,'provenance.json'),{'provenance_version':'2.0.0','run':meta,'status':'blocked','blockers':[reason],'validation':None})
+    write(artifact(run,'provenance.json'),{'provenance_version':'2.0.0','run':meta,'status':'failed','failure_kind':'blocked','status_reason':reason,'blockers':[reason],'validation':None})
 
 
 if __name__=='__main__':

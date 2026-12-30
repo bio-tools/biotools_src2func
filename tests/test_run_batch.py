@@ -83,8 +83,8 @@ class BatchDriver(unittest.TestCase):
     def local_pin(self):
         """pin() against the local fixture repository instead of cloning."""
         from prepare import pin as real_pin
-        return lambda run, repo, revision, rationale, alignment, scope='': real_pin(
-            run, repo, revision, rationale, alignment, scope, local=self.repo)
+        return lambda run, repo, revision, rationale, scope='': real_pin(
+            run, repo, revision, rationale, scope=scope, local=self.repo)
 
     def test_auto_pin_sole_candidate(self):
         run_dir = self.prepared()
@@ -92,7 +92,7 @@ class BatchDriver(unittest.TestCase):
             self.assertTrue(run_batch.auto_pin(run_dir))
         source = read(artifact(run_dir,'source.json'))
         self.assertEqual(source['url'], 'https://github.com/example/fixture')
-        self.assertEqual(source['version_alignment'], 'unknown')
+        self.assertNotIn('version_alignment', source)
         self.assertTrue(artifact(run_dir,'source-index.json').is_file())
 
     def test_auto_pin_ambiguous(self):
@@ -103,6 +103,18 @@ class BatchDriver(unittest.TestCase):
         self.assertIsInstance(outcome, list)
         self.assertEqual(len(outcome), 2)
         self.assertFalse(artifact(run_dir,'source.json').exists())
+
+    def test_lirmm_gitlab_evidence_link(self):
+        from build import evidence_url
+        repo = 'https://gite.lirmm.fr/atgc/FastME'
+        write(self.entry, {'biotoolsID': 'fixture', 'homepage': repo + '/-/tree/master'})
+        run_dir = self.prepared()
+        with patch('run_batch.pin', side_effect=self.local_pin()):
+            self.assertTrue(run_batch.auto_pin(run_dir))
+        source = read(artifact(run_dir, 'source.json'))
+        self.assertEqual(source['url'], repo)
+        self.assertEqual(evidence_url(source, 'cli.py', 1, 2),
+                         f"{repo}/-/blob/{source['revision']}/cli.py#L1-2")
 
     def test_skip_when_already_published(self):
         run_batch.RESULTS.mkdir(parents=True, exist_ok=True)
@@ -155,7 +167,8 @@ class BatchDriver(unittest.TestCase):
             with patch('run_batch.Runner') as runner:
                 runner.return_value.run_all.side_effect = ValueError('endpoint down')
                 run_batch.curate_one('fixture', args, '', self.summary)
-        self.assertEqual(read(artifact(run_dir,'provenance.json'))['status'], 'blocked')
+        self.assertEqual(read(artifact(run_dir,'provenance.json'))['status'], 'failed')
+        self.assertEqual(read(artifact(run_dir,'provenance.json'))['failure_kind'], 'blocked')
         self.assertTrue(artifact(run_dir,'failure.json').is_file())
         lines = self.summary.read_text().splitlines()
         self.assertIn('blocked', lines[-1])

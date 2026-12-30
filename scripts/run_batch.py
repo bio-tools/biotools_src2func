@@ -11,8 +11,8 @@ Reads exact bio.tools IDs (one per line, comments ignored) and for each one:
 A tool is skipped with status 'skipped' when it already has a published v2 run
 (biotools.json in any of its run directories) unless --force is given, so a
 re-invocation of the same ID list resumes a partially completed batch. The
-driver never pins a repository the registry did not declare, never invents a
-revision (sole-candidate pins use HEAD with alignment 'unknown'), and never
+driver uses the sole registry-declared repository by default and resolves HEAD
+to a commit. It never
 overwrites results: each attempt creates a fresh run directory. Failures are
 isolated per tool and recorded as blocked provenance plus a batch-summary line.
 
@@ -93,8 +93,7 @@ def auto_pin(run_dir):
     if len(candidates) != 1:
         return candidates
     pin(run_dir, candidates[0], 'HEAD',
-        f'Sole registry-declared repository candidate: {candidates[0]}',
-        'unknown')
+        f'Sole registry-declared repository candidate: {candidates[0]}')
     return True
 
 
@@ -106,8 +105,7 @@ def curate_one(tool_id, args, api_key, summary_path):
     try:
         if args.pin:
             repo, revision, scope = parse_pin(args.pin)
-            pin(run_dir, repo, revision, 'Source pinned manually via --pin',
-                args.alignment, scope)
+            pin(run_dir, repo, revision, 'Source pinned manually via --pin', scope=scope)
         elif args.skip_pin:
             record.update(status='prepared', pin='manual',
                           candidates=read(artifact(run_dir,'run.json'))['source_candidates'])
@@ -136,11 +134,14 @@ def curate_one(tool_id, args, api_key, summary_path):
 
         runner = Runner(run_dir, args.snapshot, args.base_url, api_key, args.model,
                         args.review_model, args.profile, args.input_budget,
-                        args.reasoning_effort)
+                        args.reasoning_effort, mapping_model=getattr(args,"mapping_model",None),
+                        embeddings=getattr(args,"embeddings",None))
         try:
             published = runner.run_all()
-            record.update(status=read(artifact(run_dir,'provenance.json'))['status'],
-                          published=published)
+            outcome=read(artifact(run_dir,'provenance.json'))
+            record.update(status=outcome['status'],published=published)
+            if 'failure_kind' in outcome:
+                record.update(failure_kind=outcome['failure_kind'],error=outcome['status_reason'])
         except Exception as e:  # noqa: BLE001 - keep the batch going
             if artifact(run_dir,'biotools.json').exists():
                 record.update(status='failed', published=True, error=str(e)[:1000])
@@ -148,7 +149,7 @@ def curate_one(tool_id, args, api_key, summary_path):
                 blocked(run_dir, str(e))
                 write(artifact(run_dir,'failure.json'),
                       {'status': 'failed', 'error': str(e)[:1000], 'at': now()})
-                record.update(status='blocked', published=False, error=str(e)[:1000])
+                record.update(status='failed', failure_kind='blocked', published=False, error=str(e)[:1000])
     except Exception as e:  # noqa: BLE001 - preparation/pinning failures
         record.update(status='failed', error=str(e)[:1000])
 
@@ -177,6 +178,8 @@ def main():
                     help='frozen resource snapshot, e.g. resources/batch-01')
     ap.add_argument('--model', default=None,
                     help='extraction/mapping model ID (default: $BATCH_MODEL from .env)')
+    ap.add_argument('--mapping-model', help='mapping stage model (default: BATCH_MAPPING_MODEL or --model)')
+    ap.add_argument('--embeddings', help='local EDAM embedding directory, or off')
     ap.add_argument('--review-model', help='default: --model')
     ap.add_argument('--profile', choices=['core', 'extended', 'parameters'], default='core')
     ap.add_argument('--input-budget', type=int, default=DEFAULT_INPUT_BUDGET)
@@ -193,7 +196,7 @@ def main():
                     help='pin this repository for every ID instead of registry '
                          'candidates; verify identity yourself first')
     ap.add_argument('--alignment', choices=['matched', 'mismatch', 'unknown'],
-                    default='unknown', help='version alignment used with --pin')
+                    help=argparse.SUPPRESS)
     ap.add_argument('--skip-pin', action='store_true',
                     help='only prepare run directories; curate later with tools/run.py')
     ap.add_argument('--force', action='store_true',
@@ -210,12 +213,16 @@ def main():
         args.model = env('BATCH_MODEL')
     if not args.model:
         raise SystemExit('set --model or BATCH_MODEL in .env')
+    if not args.mapping_model:
+        args.mapping_model = env('BATCH_MAPPING_MODEL')
     if args.reasoning_effort is None:
         args.reasoning_effort = env('BATCH_REASONING_EFFORT')
     # Fail fast on an unusable snapshot before creating any run directories.
     from edam_index import ensure
     try:
-        ensure(args.snapshot)
+        from edam_embeddings import configured
+        _, manifest = ensure(args.snapshot)
+        configured(args.snapshot, manifest, args.embeddings)
     except Exception as e:  # noqa: BLE001 - misconfiguration, not a tool failure
         raise SystemExit(
             f'snapshot {args.snapshot} failed verification: {e}\n'

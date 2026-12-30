@@ -6,9 +6,9 @@ from pathlib import Path
 from common import need
 
 
-def git(repo,*args):
+def git(repo,*args,input_bytes=None):
     env={**os.environ,'GIT_CONFIG_NOSYSTEM':'1','GIT_CONFIG_GLOBAL':'/dev/null','GIT_TERMINAL_PROMPT':'0','GIT_OPTIONAL_LOCKS':'0'}
-    return subprocess.check_output(['git','-c','core.hooksPath=/dev/null','-c','core.fsmonitor=false','-C',str(repo),*args],env=env,stderr=subprocess.PIPE,timeout=120)
+    return subprocess.check_output(['git','-c','core.hooksPath=/dev/null','-c','core.fsmonitor=false','-C',str(repo),*args],env=env,input=input_bytes,stderr=subprocess.PIPE,timeout=120)
 
 
 EXT={'.py','.r','.rmd','.cpp','.cc','.c','.h','.hpp','.java','.kt','.rs','.go','.js','.ts','.jsx','.tsx','.jl','.rb','.pl','.sh','.nf','.wdl','.cwl','.smk','.scala','.cs','.m','.f','.f90','.ipynb','.md','.rst','.txt','.toml','.json','.yaml','.yml','.xml','.ini','.cfg'}
@@ -43,3 +43,18 @@ def lines(repo, file):
     data=git(repo,'cat-file','blob',file['oid'])
     need(b'\0' not in data[:8192], 'binary file')
     return data.decode('utf-8','replace').splitlines()
+
+def batch_lines(repo, files):
+    """Read pinned blobs with one Git process. Caller bounds aggregate size."""
+    import io
+    ids=[f['oid'] for f in files]
+    need(all(re.fullmatch(r'[0-9a-f]{40,64}',oid) for oid in ids),'invalid Git object ID')
+    output=git(repo,'cat-file','--batch',input_bytes=('\n'.join(ids)+'\n').encode())
+    stream=io.BytesIO(output)
+    for f in files:
+        header=stream.readline().split()
+        need(header==[f['oid'].encode(),b'blob',str(f['bytes']).encode()],'unexpected Git blob')
+        data=stream.read(f['bytes'])
+        need(stream.read(1)==b'\n','truncated Git blob')
+        if b'\0' not in data[:8192]:
+            yield f,data.decode('utf-8','replace').splitlines()

@@ -1,3 +1,0 @@
-interface:
-  display_name: "Bio.tools Function Curation"
-  short_description: "Evidence-based, bounded EDAM function annotation"
