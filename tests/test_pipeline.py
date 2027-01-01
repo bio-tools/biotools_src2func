@@ -318,6 +318,54 @@ class Pipeline(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_formats(result,items,{'cli.py':[[1,2]]})
 
+    def test_bad_inventory_falls_back_after_one_retry(self):
+        runner=Runner(self.run,self.snap,'unused','','m',None,'core')
+        entry={'publication':[dict(metadata=dict(abstract='Sequence alignment.'))]}
+        reply={'choices':[{'message':{'content':'invalid'}}]}
+        with patch('run.api_request',return_value=reply) as api:
+            runner.prepare_context(entry,{})
+        self.assertEqual(api.call_count,2)
+        self.assertEqual(runner.goals,[])
+        report=read(artifact(self.run,'scientific-context.json'))
+        self.assertIn('Inventory unavailable',report['notes'][0])
+        self.assertNotIn('text',report['sources'][0])
+
+    def test_disable_inventory(self):
+        runner=Runner(self.run,self.snap,'unused','','m',None,'core')
+        with patch.dict('os.environ',SCIENTIFIC_CONTEXT='off'),patch('run.scientific_context.collect') as load:
+            runner.prepare_context({},{})
+            load.assert_not_called()
+        self.assertFalse(artifact(self.run,'scientific-context.json').exists())
+
+    def test_inventory_reuse_and_retrieval_isolation(self):
+        runner=Runner(self.run,self.snap,'unused','','m',None,'core')
+        entry={'name':'demo','publication':[dict(pmid='123',metadata=dict(abstract='Sequence alignment.'))]}
+        goal=dict(goal='Multiple sequence alignment',inputs='proteins',outputs='alignment',
+                  queries=['align'],sources=['P1'])
+        reply={'choices':[{'message':{'content':json.dumps(dict(goals=[goal]))}}],
+               'usage':dict(prompt_tokens=103,prompt_tokens_details={'cached_tokens':3})}
+        with patch('run.api_request',return_value=reply) as api:
+            runner.prepare_context(entry,{})
+            self.assertNotIn('tools',api.call_args.args[2])
+            self.assertEqual(runner.input_used,100)
+        fresh=Runner(self.run,self.snap,'unused','','m',None,'core')
+        self.assertEqual(fresh.goals,[goal])
+        for stage in ['extract','formats','review']:
+            with patch('run.api_request',side_effect=StopIteration) as api:
+                with self.assertRaises(StopIteration):
+                    fresh.stage(stage,{})
+                payload=json.loads(api.call_args.args[2]['messages'][1]['content'])
+                self.assertEqual('scientific_goals' in payload,stage!='formats')
+        self.drafts()
+        path=artifact(self.run,'claims.tsv')
+        cache=self.snap/'cache.json'
+        baseline=batch(self.snap,path,1,cache=cache)
+        hinted=batch(self.snap,path,1,cache=cache,goals=fresh.goals)
+        self.assertIn('scientific_hint',hinted[0])
+        self.assertNotIn('scientific_hint',hinted[-1])
+        self.assertEqual(baseline[0]['candidates'][0],hinted[0]['candidates'][0])
+        self.assertEqual(baseline,batch(self.snap,path,1,cache=cache))
+
     def test_opening_searches_only_for_initial_extraction(self):
         runner=Runner(self.run,self.snap,'https://example.org/v1','','m',None,'core')
         for stage,data,expected in [('extract',{},True),('formats',{},True),

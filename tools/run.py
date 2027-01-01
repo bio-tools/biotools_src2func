@@ -16,6 +16,7 @@ from edam_index import ensure,verify
 from edam_embeddings import configured
 from edam_search import batch,search,compact,details,CLAIMS,OPERATION_RETRIEVAL
 import code_index
+import scientific_context
 from format_claims import discover_formats,atomic_formats,collect_format_hints,missing_formats
 from formats_only import run_formats,validate_formats
 from build import build,FUNCTIONS,EVIDENCE,MAPPINGS,PARAMETERS,EXCLUDED,check_schema
@@ -28,7 +29,7 @@ from token_usage import log,summary
 from jsonschema.exceptions import ValidationError
 
 # Limit requests per stage and bytes in a single request; exact tokenizer/usage depends on server.
-CALLS={'formats':24,'extract':36,'map':8,'parameters':12,'review':12,'refine':1}
+CALLS={'context':1,'formats':24,'extract':36,'map':8,'parameters':12,'review':12,'refine':1}
 MAX_CONTEXT_BYTES=180000
 MAX_TOOL_BYTES=24000
 MAX_COMPLETION=8192
@@ -278,6 +279,7 @@ SOURCE_TOOL=tool_spec('source','Read bounded, pinned source. overview, list, sym
 EDAM_TOOL=tool_spec('edam','Search uses branch and a short query. Term uses ids for definitions, hierarchy, relations and incoming links. Children uses id. Use local IDs such as data_0955.',{'action':{'type':'string','enum':['search','term','children']},'branch':{'type':'string','enum':['operation','data','format']},'query':S,'limit':{'type':'integer','minimum':1,'maximum':15},'ids':{'type':'array','items':S,'maxItems':8},'id':S},['action'])
 
 STAGE_TABLES={
+    'context': {},
     'formats': {'claims':CLAIMS,'evidence':EVIDENCE},
     'extract': {'functions':FUNCTIONS,'claims':CLAIMS,'evidence':EVIDENCE,'excluded':EXCLUDED},
     'map': {'mappings':MAPPINGS},
@@ -286,6 +288,7 @@ STAGE_TABLES={
     'refine': {'functions':FUNCTIONS},
 }
 STAGE_METADATA={
+    'context': {'goals'},
     'formats': {'limitations'},
     'extract': {'extraction'},'map': set(),'parameters': {'limitations'},
     'review': {'decision','comparison','findings','limitations','registry_checks','core_covered'},
@@ -327,6 +330,8 @@ class Runner:
     def __init__(self,run,snapshot,base,key,model,review_model,profile,input_budget=DEFAULT_INPUT_BUDGET,reasoning_effort=None,*,mapping_model=None,embeddings=None):
         self.run=Path(run);self.snapshot=Path(snapshot);self.base=base;self.key=key;self.model=model;self.review_model=review_model or model;self.profile=profile;self.idx,self.manifest=ensure(snapshot);self.input_budget=input_budget;self.input_used=0;self.reasoning_effort=reasoning_effort
         self.mapping_model=mapping_model or model
+        path=artifact(self.run,'scientific-context.json')
+        self.goals=read(path)['goals'] if path.is_file() else []
         self.embeddings=configured(self.snapshot,self.manifest,embeddings)
 
     def call_tool(self,name,args,stage,inspector):
@@ -375,6 +380,8 @@ class Runner:
         need(not missing,'missing fields: '+', '.join(sorted(missing)))
         warn_extra(result,fields,stage)
         result={key:result[key] for key in fields}
+        if stage=='context':
+            scientific_context.validate_goals(result['goals'],data['documents'])
         if stage=='extract':
             check_schema(result['extraction'],'extraction.schema.json')
             result['claims']=atomic_formats(result['claims'],data.get('existing_claims',[]),
@@ -447,7 +454,9 @@ class Runner:
     def stage(self,stage,data,run_dir=None):
         model={'review':self.review_model,'map':self.mapping_model}.get(stage,self.model)
         instructions=(ROOT/'references'/f'{stage}.md').read_text()
-        if stage!='review':
+        if self.goals and stage in ('extract','review'):
+            data=dict(data,scientific_goals=self.goals)
+        if stage not in ('review','context'):
             instructions+='\n'+(ROOT/'references'/'contracts.md').read_text()
         keys=', '.join(sorted(set(STAGE_TABLES[stage])|STAGE_METADATA[stage]))
         output_instruction=f'Return one JSON object for this stage. Its top-level keys are {keys}.'
@@ -484,7 +493,8 @@ class Runner:
             hints=[' '.join(filter(None,[name,side,path])) for (name,side),path in inventory.items()]
             messages[1]['content']=compact_json(dict(data,source_languages=languages,format_leads=hints))
         retries=0
-        for call in range(1,calls+OUTPUT_RETRIES+1):
+        retry_limit=min(1,OUTPUT_RETRIES) if stage=='context' else OUTPUT_RETRIES
+        for call in range(1,calls+retry_limit+1):
             if draft and self.input_used>=self.input_budget:
                 return draft
             need(self.input_used < self.input_budget, 'provider-reported cumulative input token budget reached; use a smaller scope or higher explicit budget')
@@ -495,6 +505,8 @@ class Runner:
             elif not can_inspect and not draft:
                 request_messages.append({'role':'user','content':'Finish this stage using the evidence and results already available. Return one compact JSON object matching the stage contract.'})
             payload={'model':model,'messages':request_messages,'max_tokens':MAX_COMPLETION,'stream':False}
+            if stage=='context':
+                payload['max_tokens']=2400
             if self.reasoning_effort:
                 payload['reasoning_effort']=self.reasoning_effort
             if can_inspect:
@@ -610,10 +622,10 @@ class Runner:
                     detail=f'invalid JSON ({e})'
                 else:
                     detail=str(e)
-                if retries>=OUTPUT_RETRIES:
+                if retries >= retry_limit:
                     raise ValueError(f'{stage}: invalid stage output after {retries} retries: {detail}') from e
                 retries+=1
-                print(f'warning: {stage}: {detail[:300]}; regenerating output ({retries}/{OUTPUT_RETRIES})',flush=True)
+                print(f'warning: {stage}: {detail[:300]}; regenerating output ({retries}/{retry_limit})',flush=True)
                 correction=(f'The previous answer failed validation: {detail[:300]}. '
                             'Regenerate one complete, compact JSON object from the existing context. '
                             f'{output_instruction} Use short descriptions. '
@@ -759,7 +771,7 @@ class Runner:
                 write(work/'extraction.json',extraction)
         need(0 < len(targets) <= 8, 'no actionable correction within one mapping block')
         selected = [c for c in claims if c['id'] in targets]
-        candidates = batch(self.snapshot, work/'claims.tsv', 5, cache=self.snapshot/'cache.json',embeddings=self.embeddings)
+        candidates = batch(self.snapshot, work/'claims.tsv', 5, cache=self.snapshot/'cache.json',embeddings=self.embeddings,goals=self.goals)
         write(work/'candidates.json', candidates)
         response = self.stage('map', {
             'functions': [f for f in functions if any(c['function']==f['id'] for c in selected)],
@@ -919,6 +931,24 @@ class Runner:
         self.extract()
         return self.map_and_review()
 
+    def prepare_context(self,entry,source):
+        if env('SCIENTIFIC_CONTEXT',default='auto')=='off':
+            return
+        docs,notes=scientific_context.collect(self.run,entry,source)
+        self.goals=[]
+        if any(d['id']!='D' for d in docs):
+            try:
+                result=self.stage('context',dict(name=entry.get('name'),
+                    documents=[{k:v for k,v in d.items() if k in ('id','title','text')} for d in docs]))
+                self.goals=result['goals']
+            except (ValueError,OSError,http.client.HTTPException,KeyError,IndexError,TypeError) as e:
+                notes.append('Inventory unavailable: '+str(e)[:200])
+        else:
+            notes.append('No README or abstract available. Using the original description.')
+        write(artifact(self.run,'scientific-context.json'),dict(
+            goals=self.goals,notes=notes,
+            sources=[{k:v for k,v in d.items() if k!='text'} for d in docs]))
+
     def extract(self):
         need(not any(artifact(self.run,x).exists() for x in ('usage.jsonl','claims.tsv','candidate.json','biotools.json')),'use a new run for automatic execution')
         meta=read(artifact(self.run,'run.json'))
@@ -926,6 +956,7 @@ class Runner:
         write(artifact(self.run,'run.json'),meta)
         entry=read(artifact(self.run,'entry.json'));src=read(artifact(self.run,'source.json'));source={k:v for k,v in src.items() if k not in ('repo_path','version_alignment')}
         data={'tool':{k:entry.get(k) for k in ('biotoolsID','name','description')},'source':source,'profile':self.profile}
+        self.prepare_context(entry,src)
         r=self.stage('extract',data)
         for name,fields in STAGE_TABLES['extract'].items():
             table(artifact(self.run,name+'.tsv'),r[name],fields)
@@ -963,7 +994,7 @@ class Runner:
             meta['embedding_index_sha256']=self.embeddings.fingerprint
             meta['embedding_model']=self.embeddings.model
         write(artifact(self.run,'run.json'),meta)
-        cand=batch(self.snapshot,artifact(self.run,'claims.tsv'),5,cache=self.snapshot/'cache.json',embeddings=self.embeddings);write(artifact(self.run,'candidates.json'),cand)
+        cand=batch(self.snapshot,artifact(self.run,'claims.tsv'),5,cache=self.snapshot/'cache.json',embeddings=self.embeddings,goals=self.goals);write(artifact(self.run,'candidates.json'),cand)
         mappings=self.map_claims(tsv(artifact(self.run,'functions.tsv'),FUNCTIONS),
                                  tsv(artifact(self.run,'claims.tsv'),CLAIMS),cand)
         table(artifact(self.run,'mappings.tsv'),mappings,MAPPINGS)

@@ -9,6 +9,7 @@ from collections import Counter
 from pathlib import Path
 from common import read, write, tsv, ROOT, need
 from edam_index import verify
+from scientific_context import matched_goal
 from edam_embeddings import BRANCHES, configured
 
 
@@ -243,7 +244,7 @@ CLAIMS=['id','function','io','role','description','evidence']
 BRANCH={'operation':'operation','input.data':'data','output.data':'data','input.format':'format','output.format':'format'}
 
 
-def batch(snapshot, claims, limit=5, cache=None, embeddings=None):
+def batch(snapshot, claims, limit=5, cache=None, embeddings=None, goals=()):
     idx,m=verify(snapshot); rows=tsv(claims,CLAIMS); groups={}
     functions=Path(claims).with_name('functions.tsv')
     modes={f['id']:f['mode'].strip() for f in tsv(functions,['id','mode'])} if functions.is_file() else {}
@@ -316,6 +317,17 @@ def batch(snapshot, claims, limit=5, cache=None, embeddings=None):
                 match=match or ident.casefold() in g['query'].casefold()
                 if match and all(x['id']!=ident for x in candidates):candidates.append(compact(term))
         group={'claims':g['ids'],'branch':b,'query':g['query'],'candidates':candidates}
+        # Add one lead after the cache lookup so unverified context never
+        # displaces a baseline candidate or leaks into a later tool's cache.
+        goal=matched_goal(goals,mode,g['query']) if goals and b in ('operation','data') else None
+        if goal:
+            group['scientific_hint']={k:goal[k] for k in ('goal','inputs','outputs')}
+            hint=goal['goal'] if b=='operation' else ' '.join((goal['inputs'],goal['outputs']))
+            if hint.strip():
+                for hit in search(idx,b,g['query']+' '+hint,limit,embeddings):
+                    if all(c['id']!=hit['id'] for c in candidates):
+                        candidates.append(hit)
+                        break
         if context:
             group['associated_data']=context[:240]
         out.append(group)
