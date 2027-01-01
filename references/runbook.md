@@ -85,6 +85,14 @@ Use your provider's model IDs. The extraction model also reviews in a fresh cont
 
 The mapping model defaults to the extraction model. Use `--mapping-model` for a separate mapper. The model receives compact candidates and contextual evidence from related claims. For a data claim use the scientific object first, then a dash and its qualifiers. Retrieval can use both the short object and full description.
 
+## Scientific context
+
+Before full extraction the runner builds one inventory of up to eight scientific goals, with inputs, outputs, source identifiers and search suggestions. It reads a bounded README excerpt from the pinned revision and up to three publications linked by bio.tools. Primary papers are prioritized and benchmarking-only papers are skipped. The runner prefers abstracts embedded in the entry. For missing abstracts it queries Europe PMC with the registered PMID, PMCID or DOI. It sends no code to Europe PMC.
+
+Set `SCIENTIFIC_CONTEXT=local` to skip external abstract lookup. Use `SCIENTIFIC_CONTEXT=off` to run the earlier workflow. Local mode still sends selected text to the configured annotation model. Formats-only runs skip the inventory. Missing sources or an invalid inventory leave the original code inspection available.
+
+The inventory is generated once per full run with at most one regeneration for invalid output. Inspect the sources, hashes, notes and goals in `audit/scientific-context.json` or the scientific context section of `comparison.html`. The stage counts against the shared input budget. A resumed review uses the saved inventory. Its suggestions never enter the evidence ledger. A matching operation or data claim can receive one extra EDAM candidate based on goal terminology, outside the shared retrieval cache. The reviewer checks primary workflows against the final functions and can request the existing single correction.
+
 ## Formats-only extraction
 
 Use a fresh pinned run with existing registry input or output data. Follow [formats.md](formats.md). This mode produces unreviewed suggestions in `formats.json` and stops before full curation.

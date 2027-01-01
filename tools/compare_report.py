@@ -197,6 +197,28 @@ th,:target{background:#edf5fa}.mono,.ev{font: .85rem monospace}.ev{display:inlin
 """
 
 
+def scientific_inventory(run):
+    context, _ = load_first(run, ['scientific-context.json'])
+    if not context:
+        return ''
+    goals = context['goals']
+    rows = []
+    for goal in goals:
+        values = [goal['goal'], goal['inputs'], goal['outputs'],
+                  ', '.join(goal['queries']), ', '.join(goal['sources'])]
+        rows.append('<tr>'+''.join('<td>'+html.escape(v)+'</td>' for v in values)+'</tr>')
+    sources = []
+    for doc in context['sources']:
+        details = [doc['id'],doc['origin'],doc.get('path'),doc.get('title')]
+        details.extend(k.upper()+' '+v for k,v in doc.get('identifiers',{}).items())
+        sources.append(' · '.join(v for v in details if v))
+    return (f'<details><summary>Scientific context · {len(goals)} proposed goals</summary>'
+            '<p>These are search leads. See the evidence table for verified claims.</p>'
+            '<table><tr><th>Goal</th><th>Inputs</th><th>Outputs</th><th>Searches</th><th>Sources</th></tr>'
+            + ''.join(rows) + '</table><ul>' +
+            ''.join('<li>'+html.escape(x)+'</li>' for x in sources+context['notes']) + '</ul></details>')
+
+
 def registry_review(provenance):
     """Show concerns about the existing entry independently of candidate coverage."""
     comparison = (provenance or {}).get('existing_annotation_comparison', {})
@@ -399,6 +421,7 @@ def build_report(run, *, reference=None, reason=None, profile=None):
 <div class="meta">{html.escape(entry.get('biotoolsID', ''))} · status: <b>{html.escape(str(status))}</b></div>
 {f'<p>{explanation}</p>' if explanation and explanation not in why else ''}
 {f'<p><b>{heading}</b> {why}</p>' if why else ''}
+{scientific_inventory(run)}
 {registry_review(prov)}
 {comparison}
 {coverage}

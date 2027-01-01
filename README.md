@@ -60,6 +60,10 @@ The batch driver automatically pins `HEAD` when the entry lists a single support
 
 For parameters, open the **Parameters** section of the comparison or the `parameters` array in `provenance.json`. The records include the declared default where available and link to generic function IDs and source evidence. A run with parameter extraction disabled shows `parameter_status: "not_requested"`. Existing flat runs use the same filenames at their original locations.
 
+## Scientific context
+
+Full runs use the bio.tools description, README and up to three linked abstracts to guide code searches, mapping and coverage review. Missing abstracts are looked up by identifier through Europe PMC. Set `SCIENTIFIC_CONTEXT=local` to use only supplied material or `SCIENTIFIC_CONTEXT=off` to disable the inventory. See [settings and audit files](references/runbook.md#scientific-context).
+
 ## Finding implementations
 
 The [Tree-sitter source index](references/runbook.md#structural-source-navigation) supports Python, R, Java, C and C++. It finds definitions and likely call sites in the pinned source. A bounded function read records exact lines for evidence. The three format searches share one scan per cached file.

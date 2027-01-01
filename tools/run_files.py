@@ -4,7 +4,7 @@ from pathlib import Path
 
 DRAFTS = {'candidate.json', 'provenance.candidate.json', 'candidates.json', 'extraction.json',
           'consolidation.json'}
-AUDIT = {'entry.json', 'run.json', 'source.json', 'source-index.json', 'code-index.json', 'repo.git',
+AUDIT = {'scientific-context.json', 'entry.json', 'run.json', 'source.json', 'source-index.json', 'code-index.json', 'repo.git',
          'review.json', 'validation.json', 'failure.json', 'usage.jsonl', 'review-correction', 'registry-refinement'}
 FIXED_INPUTS = ('entry.json', 'run.json', 'source.json', 'source-index.json', 'extraction.json')
 
